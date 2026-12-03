@@ -39,11 +39,10 @@ Below is an example of a playbook that can be defined to deploy this collection:
       when: build_appsec is defined and build_appsec | bool
 
   post_tasks:
-      - name: Compile shell history from snippets
-        ansible.builtin.assemble:
-          src: "{{ ansible_env.HOME }}/.zsh_history.d"
-          dest: "{{ ansible_env.HOME }}/.zsh_history"
-          mode: '0600'
+      - name: Rebuild shell history around the user-history marker
+        ansible.builtin.include_role:
+          name: infijar.offsec.common
+          tasks_from: history
 
       - name: Remove build dependencies to save space
         ansible.builtin.include_role:

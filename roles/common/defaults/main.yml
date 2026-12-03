@@ -6,6 +6,15 @@
 target_user: "root"
 target_user_home: "/root"
 
+# Marker that separates the preset shell history (assembled from
+# .zsh_history.d drop-ins) from the commands the user typed in the container.
+# Everything below this line in ~/.zsh_history counts as user history: the
+# history rebuild task keeps it and the history-dump alias prints only from
+# it. Matched as a substring, like Exegol's original history-dump alias.
+# Changing it strands the history written by older builds, so treat it as
+# frozen.
+infijar_history_marker: '# -=- YOUR COMMANDS BELOW -=-'
+
 rvm_default_ruby: "3.2.2"
 rvm_additional_rubies:
   - "3.1.2" # needed by cewl, pass-station, evil-winrm

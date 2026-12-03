@@ -29,19 +29,6 @@
         prips -i4 192.168.0.10 192.168.0.250
         prips 173.0.84.0/24 | hakrevdns
 
-- name: Create AppSec aliases drop-ins
-  ansible.builtin.copy:
-    dest: "{{ target_user_home }}/.zsh_aliases.d/{{ item.filename }}.zsh"
-    content: "{{ item.content }}"
-    mode: '0644'
-    owner: "{{ target_user }}"
-    group: "{{ target_user }}"
-  loop:
-    - filename: nmap
-      content: |
-        alias scan-range='nmap -T5 -n -sn'
-        alias nse='ls /usr/share/nmap/scripts | grep '
-
 - name: Install whatweb
   ansible.builtin.include_tasks: whatweb.yml
 

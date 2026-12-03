@@ -103,6 +103,17 @@
       alias cat="batcat"
       alias ipa="ip --brief --color a"
       alias fd="fdfind"
+
+      # Print only the commands typed below the user-history marker in
+      # ~/.zsh_history, skipping the preset part assembled from drop-ins.
+      # Both history calls start at event 1 (a bare `history` lists only the
+      # last 16 events, which would truncate the dump and misalign event
+      # numbers with tail line offsets), so line numbers equal event numbers
+      # and the marker line is always found. With no marker in the file,
+      # history is all user input, so it prints everything. Ported from
+      # Exegol's aliases.d/_init, adapted to the infijar_history_marker line
+      # written by the history rebuild task.
+      alias history-dump='history -E 1 | tail -n +$(($(history 1 | grep "{{ infijar_history_marker }}" | grep -v "grep" | tail -n1 | cut -d "#" -f1 | tr -d " ") + 1))'
     mode: '0644'
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

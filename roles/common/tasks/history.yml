@@ -1,0 +1,75 @@
+---
+# Rebuilds ~/.zsh_history from the .zsh_history.d drop-ins and appends the
+# user-history marker (infijar_history_marker). Shared by the build playbook
+# (infijar/playbook.yml) and the runtime per-tool playbook
+# (playbooks/install_tools.yml), so build and runtime produce the same
+# history layout.
+#
+# The marker line splits the file in two: above it the preset history
+# assembled from the drop-ins, below it the commands the user typed in the
+# container. Everything below an existing marker is the user's own history
+# and must survive a rebuild: the current file is split at the marker, the
+# user part is kept aside, the drop-ins are reassembled and the final file
+# becomes drop-ins + marker + user part. A file without a marker has no user
+# part by definition, so it is replaced wholesale (that is only the case for
+# containers built before the marker existed, whose history was preset only).
+# A marker the user typed themselves is below the first marker, so it is kept
+# as part of the user's history.
+#
+# When the result matches the current file nothing is rewritten, so reruns
+# are idempotent: no duplicated marker and no duplicated user lines.
+
+- name: Assemble preset history fragments into a temporary file
+  ansible.builtin.assemble:
+    src: "{{ target_user_home }}/.zsh_history.d"
+    dest: "{{ target_user_home }}/.zsh_history.preset"
+    mode: '0600'
+
+- name: Rebuild the shell history around the user-history marker
+  ansible.builtin.shell:
+    cmd: |
+      set -eu
+      umask 077
+
+      hist_file="{{ target_user_home }}/.zsh_history"
+      preset_file="{{ target_user_home }}/.zsh_history.preset"
+      user_file="{{ target_user_home }}/.zsh_history.user"
+      new_file="{{ target_user_home }}/.zsh_history.new"
+      marker_line='{{ infijar_history_marker }}'
+
+      # Keep everything below the marker line: that part is the user's own
+      # history. LC_ALL=C keeps awk byte oriented, so history entries with
+      # non-UTF-8 bytes are preserved verbatim.
+      if [ -f "$hist_file" ]; then
+          LC_ALL=C awk -v marker="$marker_line" '
+              !found && index($0, marker) { found = 1; next }
+              found { print }
+          ' "$hist_file" > "$user_file"
+      else
+          : > "$user_file"
+      fi
+
+      # The assembled drop-ins are the preset part and the marker separates
+      # them from the user part.
+      cat "$preset_file" > "$new_file"
+      if [ -s "$preset_file" ] && [ -n "$(tail -c 1 "$preset_file")" ]; then
+          printf '\n' >> "$new_file"
+      fi
+      printf '%s\n' "$marker_line" >> "$new_file"
+      cat "$user_file" >> "$new_file"
+
+      if cmp -s "$hist_file" "$new_file" 2>/dev/null; then
+          printf 'unchanged\n'
+          rm -f "$new_file"
+      else
+          mv "$new_file" "$hist_file"
+          printf 'rewritten\n'
+      fi
+      # The preset file is kept in place so a rerun assembles against the
+      # persisted copy: the assemble task above then sees an unchanged
+      # destination and reports no change on an idempotent run. It is rebuilt
+      # from the drop-ins on every run, so its content never goes stale and a
+      # later run that drops or rewrites fragments simply overwrites it.
+      rm -f "$user_file"
+  register: infijar_history_rebuild
+  changed_when: "'rewritten' in infijar_history_rebuild.stdout"
