@@ -144,7 +144,7 @@
       - libsasl2-dev
       - libldap2-dev
       - libssl-dev
-      - isc-dhcp-client
+      - dhcpcd-base
       - sqlite3
       - dnsutils
       - samba
