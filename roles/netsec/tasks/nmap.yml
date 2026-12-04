@@ -12,9 +12,16 @@
 
 # The built image purges /var/lib/apt/lists, so the cache is refreshed here;
 # without it the first runtime install on a fresh container fails.
-- name: Install nmap (APT)
+# The refresh is split from the install and never reports changed: a cache
+# refresh always does work, so reporting it would make every rerun look changed.
+- name: Refresh apt cache (never reports changed)
   ansible.builtin.apt:
     update_cache: yes
+  changed_when: false
+  become: yes
+
+- name: Install nmap
+  ansible.builtin.apt:
     name: nmap
     state: present
     install_recommends: no
