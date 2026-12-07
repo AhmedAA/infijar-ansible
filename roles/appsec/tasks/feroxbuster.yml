@@ -6,7 +6,7 @@
     mode: "0755"
   become: true
 
-- name: feroxbuster | Download and install feroxbuster
+- name: feroxbuster | Download and install feroxbuster # noqa: command-instead-of-module - upstream installer is a curl | bash pipeline
   ansible.builtin.shell:
     cmd: curl -sL https://raw.githubusercontent.com/epi052/feroxbuster/master/install-nix.sh | bash
     chdir: /opt/tools/feroxbuster

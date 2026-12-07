@@ -25,7 +25,7 @@
     mode: "0755"
 
 - name: Install RVM Base
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: bash /tmp/rvm.sh stable --autolibs=0
   args:
     creates: /usr/local/rvm/bin/rvm
@@ -41,7 +41,7 @@
   changed_when: false
 
 - name: Install Default Ruby
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: /usr/local/rvm/bin/rvm install ruby-{{ rvm_default_ruby }}
   args:
     creates: "/usr/local/rvm/rubies/ruby-{{ rvm_default_ruby }}"

@@ -1,6 +1,6 @@
 ---
 - name: Add Golang plugin to asdf
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: /opt/tools/bin/asdf plugin add golang https://github.com/asdf-community/asdf-golang.git
   register: asdf_plugin_add
   failed_when: asdf_plugin_add.rc != 0 and "already added" not in asdf_plugin_add.stderr

@@ -15,7 +15,7 @@
 
 ### START pyftpd
 - name: Install pyftpdlib, an FTP server module
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install pyftpdlib"
   become: true
   register: pip_install_result
@@ -41,7 +41,7 @@
     mode: "0644"
 
 - name: De-armor Yarn GPG key into trusted.gpg.d
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: gpg --dearmor --yes --output /etc/apt/trusted.gpg.d/yarn.gpg /tmp/yarn.gpg.armored
   args:
     creates: /etc/apt/trusted.gpg.d/yarn.gpg

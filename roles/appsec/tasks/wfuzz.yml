@@ -38,7 +38,7 @@
   changed_when: "'Requirement already satisfied' not in pycurl_install.stdout"
 
 - name: wfuzz | Install wfuzz from source
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install /tmp/wfuzz/"
   become: true
   register: wfuzz_install

@@ -1,5 +1,5 @@
 ---
-- name: burpsuite | Detect latest Burp Suite version
+- name: burpsuite | Detect latest Burp Suite version # noqa: command-instead-of-module - scrapes release page and parses output with grep/head/tr pipeline
   ansible.builtin.shell:
     cmd: curl -s "https://portswigger.net/burp/releases#community" | grep -P -o "\d{4}-\d-\d{1,2}" | head -1 | tr - .
   register: burp_version_output

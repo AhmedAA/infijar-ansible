@@ -76,7 +76,7 @@
   become: true
 
 - name: Install virtualenv for Python 2 versions
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: "{{ pyenv_root }}/versions/{{ item }}/bin/pip install --no-cache-dir virtualenv"
   loop: "{{ pyenv_python_versions }}"
   when: item.startswith('2.')
@@ -106,7 +106,7 @@
   changed_when: false
 
 - name: Install pipx via primary Python
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install pipx"
   args:
     creates: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pipx"

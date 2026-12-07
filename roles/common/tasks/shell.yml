@@ -17,7 +17,7 @@
   when: not omz_dir.stat.exists
 
 - name: Run Oh My Zsh installer (Unattended)
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: sh /tmp/ohmyzsh_install.sh --unattended
   become: true
   become_user: "{{ target_user }}"
@@ -48,7 +48,7 @@
   become_user: "{{ target_user }}"
 
 - name: Pre-initialize zsh-nvm plugin
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: /bin/zsh -c "source {{ target_user_home }}/.oh-my-zsh/custom/plugins/zsh-nvm/zsh-nvm.plugin.zsh"
   become: true
   become_user: "{{ target_user }}"

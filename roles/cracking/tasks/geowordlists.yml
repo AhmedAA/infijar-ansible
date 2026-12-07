@@ -1,6 +1,6 @@
 ---
 - name: Install geowordlists via pipx
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pipx install --system-site-packages git+https://github.com/p0dalirius/GeoWordlists"
   args:
     creates: "{{ target_user_home }}/.local/bin/geowordlists"

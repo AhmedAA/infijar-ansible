@@ -24,7 +24,7 @@
   become: true
 
 - name: jwt_tool | Initialize jwt_tool configuration
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: "/opt/tools/jwt_tool/venv/bin/python /opt/tools/jwt_tool/jwt_tool.py"
   args:
     creates: "{{ target_user_home }}/.jwt_tool/jwtconf.ini"
