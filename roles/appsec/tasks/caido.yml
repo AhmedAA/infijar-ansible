@@ -1,5 +1,5 @@
 ---
-- name: Install Caido dependencies
+- name: caido | Install Caido dependencies
   ansible.builtin.apt:
     name:
       - libxss1
@@ -10,7 +10,7 @@
     install_recommends: no
   become: yes
 
-- name: Create Caido directory
+- name: caido | Create Caido directory
   ansible.builtin.file:
     path: /opt/tools/caido
     state: directory
@@ -19,13 +19,13 @@
     group: "{{ target_user }}"
   become: yes
 
-- name: Fetch Caido release metadata
+- name: caido | Fetch Caido release metadata
   ansible.builtin.uri:
     url: https://api.caido.io/releases/latest
     return_content: yes
   register: caido_meta
 
-- name: Parse download URLs from metadata
+- name: caido | Parse download URLs from metadata
   ansible.builtin.set_fact:
     caido_deb_url: >-
       {{ caido_meta.json.links 
@@ -38,20 +38,20 @@
          | map(attribute='link') 
          | first }}
 
-- name: Download Caido Desktop .deb
+- name: caido | Download Caido Desktop .deb
   ansible.builtin.get_url:
     url: "{{ caido_deb_url }}"
     dest: "/opt/tools/caido/caido_latest.deb"
     mode: '0644'
   become: yes
 
-- name: Install Caido Desktop via apt
+- name: caido | Install Caido Desktop via apt
   ansible.builtin.apt:
     deb: "/opt/tools/caido/caido_latest.deb"
     state: present
   become: yes
 
-- name: Install Caido CLI
+- name: caido | Install Caido CLI
   ansible.builtin.unarchive:
     src: "{{ caido_cli_url }}"
     dest: /opt/tools/bin
@@ -60,7 +60,7 @@
     creates: /opt/tools/bin/caido-cli
   become: yes
 
-- name: Add Caido history commands
+- name: caido | Add Caido history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/caido.history"
     content: |

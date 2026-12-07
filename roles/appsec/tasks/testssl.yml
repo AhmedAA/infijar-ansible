@@ -1,5 +1,5 @@
 ---
-- name: Install testssl dependencies
+- name: testssl | Install testssl dependencies
   ansible.builtin.apt:
     name:
       - bsdmainutils
@@ -9,7 +9,7 @@
     install_recommends: no
   become: yes
 
-- name: Clone testssl.sh repository
+- name: testssl | Clone testssl.sh repository
   ansible.builtin.git:
     repo: https://github.com/testssl/testssl.sh.git
     dest: /opt/tools/testssl.sh
@@ -17,7 +17,7 @@
     version: 3.3dev
   become: yes
 
-- name: Symlink testssl.sh to global path
+- name: testssl | Symlink testssl.sh to global path
   ansible.builtin.file:
     src: /opt/tools/testssl.sh/testssl.sh
     dest: /opt/tools/bin/testssl
@@ -26,7 +26,7 @@
     mode: '0755'
   become: yes
 
-- name: Add testssl history commands
+- name: testssl | Add testssl history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/testssl.history"
     content: |

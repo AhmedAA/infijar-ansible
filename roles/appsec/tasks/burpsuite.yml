@@ -1,20 +1,20 @@
 ---
-- name: Detect latest Burp Suite version
+- name: burpsuite | Detect latest Burp Suite version
   ansible.builtin.shell:
     cmd: curl -s "https://portswigger.net/burp/releases#community" | grep -P -o "\d{4}-\d-\d{1,2}" | head -1 | tr - .
   register: burp_version_output
   changed_when: false
 
-- name: Set Burp Version fact
+- name: burpsuite | Set Burp Version fact
   ansible.builtin.set_fact:
     burp_version: "{{ burp_version_output.stdout }}"
 
-- name: Set Java Architecture path variable
+- name: burpsuite | Set Java Architecture path variable
   ansible.builtin.set_fact:
     java_arch: "{{ 'amd64' if ansible_architecture == 'x86_64' else 'arm64' }}"
 
 
-- name: Create base Burp directories
+- name: burpsuite | Create base Burp directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
@@ -26,9 +26,9 @@
     - /opt/tools/bin
   become: yes
 
-- name: Install Burp Suite Community
+- name: burpsuite | Install Burp Suite Community
   block:
-    - name: Create Community Directory
+    - name: burpsuite | Create Community Directory
       ansible.builtin.file:
         path: /opt/tools/BurpSuiteCommunity
         state: directory
@@ -36,13 +36,13 @@
         owner: "{{ target_user }}"
         group: "{{ target_user }}"
 
-    - name: Download Burp Suite Community JAR
+    - name: burpsuite | Download Burp Suite Community JAR
       ansible.builtin.get_url:
         url: "https://portswigger.net/burp/releases/download?product=community&version={{ burp_version }}&type=Jar"
         dest: /opt/tools/BurpSuiteCommunity/BurpSuiteCommunity.jar
         mode: '0644'
 
-    - name: Deploy User Configs
+    - name: burpsuite | Deploy User Configs
       ansible.builtin.copy:
         src: burpsuite/UserConfig.json
         dest: "{{ target_user_home }}/.BurpSuite/UserConfigCommunity.json"
@@ -51,21 +51,21 @@
         mode: '0644'
       ignore_errors: yes
 
-    - name: Deploy Proxy Config
+    - name: burpsuite | Deploy Proxy Config
       ansible.builtin.copy:
         src: burpsuite/conf.json
         dest: "/opt/tools/BurpSuiteCommunity/conf.json"
         mode: '0644'
       ignore_errors: yes
 
-    - name: Deploy project settings
+    - name: burpsuite | Deploy project settings
       ansible.builtin.copy:
         src: burpsuite/ProjectConfig.json
         dest: "/opt/tools/BurpSuiteCommunity/ProjectConfig.json"
         mode: '0644'
       ignore_errors: yes
 
-    - name: Create Burp Community Alias
+    - name: burpsuite | Create Burp Community Alias
       ansible.builtin.copy:
         dest: "{{ target_user_home }}/.zsh_aliases.d/burp-community.zsh"
         content: |
@@ -74,7 +74,7 @@
         mode: '0644'
         owner: "{{ target_user }}"
 
-    - name: Create Burp Suite .desktop entry
+    - name: burpsuite | Create Burp Suite .desktop entry
       ansible.builtin.copy:
         dest: /usr/share/applications/burpsuite.desktop
         mode: '0644'
@@ -94,9 +94,9 @@
   become: yes
   when: burp_community | bool
 
-- name: Install Burp Suite Professional
+- name: burpsuite | Install Burp Suite Professional
   block:
-    - name: Create Pro Directory
+    - name: burpsuite | Create Pro Directory
       ansible.builtin.file:
         path: /opt/tools/BurpSuitePro
         state: directory
@@ -104,13 +104,13 @@
         owner: "{{ target_user }}"
         group: "{{ target_user }}"
 
-    - name: Download Burp Suite Professional JAR
+    - name: burpsuite | Download Burp Suite Professional JAR
       ansible.builtin.get_url:
         url: "https://portswigger.net/burp/releases/download?product=pro&version={{ burp_version }}&type=Jar"
         dest: /opt/tools/BurpSuitePro/BurpSuitePro.jar
         mode: '0644'
 
-    - name: Deploy User Config
+    - name: burpsuite | Deploy User Config
       ansible.builtin.copy:
         src: burpsuite/UserConfig.json
         dest: "{{ target_user_home }}/.BurpSuite/UserConfigPro.json"
@@ -119,21 +119,21 @@
         mode: '0644'
       ignore_errors: yes
 
-    - name: Deploy Proxy Config
+    - name: burpsuite | Deploy Proxy Config
       ansible.builtin.copy:
         src: burpsuite/conf.json
         dest: "/opt/tools/BurpSuitePro/conf.json"
         mode: '0644'
       ignore_errors: yes
 
-    - name: Deploy project settings
+    - name: burpsuite | Deploy project settings
       ansible.builtin.copy:
         src: burpsuite/ProjectConfig.json
         dest: "/opt/tools/BurpSuitePro/ProjectConfig.json"
         mode: '0644'
       ignore_errors: yes
 
-    - name: Create Burp Pro Alias
+    - name: burpsuite | Create Burp Pro Alias
       ansible.builtin.copy:
         dest: "{{ target_user_home }}/.zsh_aliases.d/burp-pro.zsh"
         content: |
@@ -142,7 +142,7 @@
         mode: '0644'
         owner: "{{ target_user }}"
 
-    - name: Create Burp Suite .desktop entry
+    - name: burpsuite | Create Burp Suite .desktop entry
       ansible.builtin.copy:
         dest: /usr/share/applications/burpsuite.desktop
         mode: '0644'
@@ -162,7 +162,7 @@
   become: yes
   when: burp_pro | bool
 
-- name: Add Burp History
+- name: burpsuite | Add Burp History
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/burpsuite.history"
     content: |

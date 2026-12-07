@@ -23,3 +23,7 @@ netsec_apt_packages:
   - mariadb-client
   - redis-tools
   - mitmproxy
+
+# Mirrors roles/common/defaults/main.yml; keep in sync.
+target_user: "root"
+target_user_home: "/root"

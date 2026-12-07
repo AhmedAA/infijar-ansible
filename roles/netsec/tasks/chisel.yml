@@ -1,5 +1,5 @@
 ---
-- name: Install Chisel, Go based TCP tunnel
+- name: chisel | Install Chisel, Go based TCP tunnel
   ansible.builtin.shell:
     cmd: |
       export PATH="/opt/tools/bin:$PATH"
@@ -11,7 +11,7 @@
   become: yes
   become_user: "{{ target_user }}"
 
-- name: Add chisel history commands
+- name: chisel | Add chisel history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/chisel.history"
     content: |

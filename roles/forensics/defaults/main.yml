@@ -7,3 +7,7 @@ forensics_apt_packages:
   - sleuthkit
   - squashfs-tools
   - binwalk
+
+# Mirrors roles/common/defaults/main.yml; keep in sync.
+target_user: "root"
+target_user_home: "/root"

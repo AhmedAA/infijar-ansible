@@ -1,12 +1,12 @@
 ---
-- name: Remove conflicting system packages
+- name: wfuzz | Remove conflicting system packages
   ansible.builtin.apt:
     name: python3-pycurl
     state: absent
     purge: yes
   become: yes
 
-- name: Install Wfuzz build dependencies
+- name: wfuzz | Install Wfuzz build dependencies
   ansible.builtin.apt:
     name:
       - libcurl4-openssl-dev
@@ -15,7 +15,7 @@
     install_recommends: no
   become: yes
 
-- name: Clone wfuzz repository
+- name: wfuzz | Clone wfuzz repository
   ansible.builtin.git:
     repo: https://github.com/xmendez/wfuzz.git
     dest: /tmp/wfuzz
@@ -23,48 +23,48 @@
     version: master
   become: yes
 
-- name: Patch pyparsing version in setup.py
+- name: wfuzz | Patch pyparsing version in setup.py
   ansible.builtin.replace:
     path: /tmp/wfuzz/setup.py
     regexp: 'pyparsing>=2.4\*;'
     replace: 'pyparsing>=2.4.2;'
   become: yes
 
-- name: Install pycurl via primary Python
+- name: wfuzz | Install pycurl via primary Python
   ansible.builtin.shell:
     cmd: "export PYCURL_SSL_LIBRARY=openssl && {{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install pycurl"
   become: yes
   register: pycurl_install
   changed_when: "'Requirement already satisfied' not in pycurl_install.stdout"
 
-- name: Install wfuzz from source
+- name: wfuzz | Install wfuzz from source
   ansible.builtin.shell:
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install /tmp/wfuzz/"
   become: yes
   register: wfuzz_install
   changed_when: "'Requirement already satisfied' not in wfuzz_install.stdout"
 
-- name: Create wfuzz wordlist directory
+- name: wfuzz | Create wfuzz wordlist directory
   ansible.builtin.file:
     path: /usr/share/wfuzz
     state: directory
     mode: '0755'
   become: yes
 
-- name: Move wordlists to system share
+- name: wfuzz | Move wordlists to system share
   ansible.builtin.shell:
     cmd: mv /tmp/wfuzz/wordlist/* /usr/share/wfuzz/
     removes: /tmp/wfuzz/wordlist
   become: yes
   ignore_errors: yes
 
-- name: Clean up temporary build directory
+- name: wfuzz | Clean up temporary build directory
   ansible.builtin.file:
     path: /tmp/wfuzz
     state: absent
   become: yes
 
-- name: Add Wfuzz history commands
+- name: wfuzz | Add Wfuzz history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/wfuzz.history"
     content: |

@@ -68,6 +68,19 @@ collections:
 
 For an example project: <https://github.com/AhmedAA/infijar>
 
+## Using the playbooks
+
+`playbooks/install_tools.yml` installs individual tools into a running container
+and is invocable by its collection FQCN:
+
+```bash
+ansible-playbook infijar.offsec.install_tools -e '{"selected_tools": ["nmap"]}'
+```
+
+It targets `localhost` by default. The play sets `connection: local`, so it
+always executes on the controller; `-e target_hosts=<host>` only changes which
+inventory host the play is matched against and does not run the tools there.
+
 ## Acknowledgments
 
 This project would not exist if Exegol didn't

@@ -1,8 +1,4 @@
 ---
-- name: Load common defaults
-  ansible.builtin.include_vars:
-    file: ../../common/defaults/main.yml
-
 - name: Install wordlist tools through apt
   ansible.builtin.apt:
     name: "{{ wordlist_apt_packages }}"

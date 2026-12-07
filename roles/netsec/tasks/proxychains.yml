@@ -1,5 +1,5 @@
 ---
-- name: Clone proxychains-ng repository
+- name: proxychains | Clone proxychains-ng repository
   ansible.builtin.git:
     repo: https://github.com/rofl0r/proxychains-ng
     dest: /opt/tools/proxychains-ng
@@ -7,7 +7,7 @@
     version: master
   become: yes
 
-- name: Build and install proxychains-ng
+- name: proxychains | Build and install proxychains-ng
   ansible.builtin.shell:
     cmd: |
       ./configure --prefix=/usr --sysconfdir=/etc
@@ -20,7 +20,7 @@
     creates: /usr/bin/proxychains4
   become: yes
 
-- name: Symlink proxyresolv to /usr/bin
+- name: proxychains | Symlink proxyresolv to /usr/bin
   ansible.builtin.file:
     src: /opt/tools/proxychains-ng/src/proxyresolv
     dest: /usr/bin/proxyresolv
@@ -28,7 +28,7 @@
     force: yes
   become: yes
 
-- name: Deploy custom proxychains.conf
+- name: proxychains | Deploy custom proxychains.conf
   ansible.builtin.copy:
     src: proxychains.conf
     dest: /etc/proxychains.conf
@@ -37,7 +37,7 @@
     group: root
   become: yes
 
-- name: Create proxychains aliases
+- name: proxychains | Create proxychains aliases
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_aliases.d/proxychains.zsh"
     content: |
@@ -48,7 +48,7 @@
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
-- name: Add proxychains history commands
+- name: proxychains | Add proxychains history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/proxychains.history"
     content: |

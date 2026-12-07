@@ -7,8 +7,10 @@
 # extra vars. Empty or unknown selections fail in pre_tasks before any install
 # work starts. Example:
 #   ansible-playbook playbooks/install_tools.yml -e '{"selected_tools": ["nmap"]}'
+# Also invocable as the collection FQCN infijar.offsec.install_tools, e.g.
+#   ansible-playbook infijar.offsec.install_tools -e '{"selected_tools": ["nmap"]}'
 - name: Install individual tools into a running container
-  hosts: localhost
+  hosts: "{{ target_hosts | default('localhost') }}"
   connection: local
   become: yes
 

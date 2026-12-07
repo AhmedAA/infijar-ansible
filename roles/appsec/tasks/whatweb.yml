@@ -1,5 +1,5 @@
 ---
-- name: Clone WhatWeb repository
+- name: whatweb | Clone WhatWeb repository
   ansible.builtin.git:
     repo: https://github.com/urbanadventurer/WhatWeb.git
     dest: /opt/tools/WhatWeb
@@ -7,7 +7,7 @@
     version: master
   become: yes
 
-- name: Install specific gems for WhatWeb
+- name: whatweb | Install specific gems for WhatWeb
   ansible.builtin.shell:
     cmd: |
       /usr/local/rvm/bin/rvm {{ rvm_default_ruby }}@whatweb --create do gem install addressable
@@ -16,7 +16,7 @@
   args:
     creates: /opt/tools/WhatWeb/Gemfile.lock
 
-- name: Create WhatWeb aliases
+- name: whatweb | Create WhatWeb aliases
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_aliases.d/whatweb.zsh"
     content: |
@@ -27,7 +27,7 @@
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
-- name: Add WhatWeb history commands
+- name: whatweb | Add WhatWeb history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/whatweb.history"
     content: |

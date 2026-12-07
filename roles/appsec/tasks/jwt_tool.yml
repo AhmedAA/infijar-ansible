@@ -1,5 +1,5 @@
 ---
-- name: Clone jwt_tool repository
+- name: jwt_tool | Clone jwt_tool repository
   ansible.builtin.git:
     repo: https://github.com/ticarpi/jwt_tool.git
     dest: /opt/tools/jwt_tool
@@ -7,7 +7,7 @@
     version: master
   become: yes
 
-- name: Create venv and install legacy build tools
+- name: jwt_tool | Create venv and install legacy build tools
   ansible.builtin.pip:
     name:
       - "setuptools<70"
@@ -17,13 +17,13 @@
     virtualenv_site_packages: yes
   become: yes
 
-- name: Install jwt_tool requirements
+- name: jwt_tool | Install jwt_tool requirements
   ansible.builtin.pip:
     requirements: /opt/tools/jwt_tool/requirements.txt
     virtualenv: /opt/tools/jwt_tool/venv
   become: yes
 
-- name: Initialize jwt_tool configuration
+- name: jwt_tool | Initialize jwt_tool configuration
   ansible.builtin.shell:
     cmd: "/opt/tools/jwt_tool/venv/bin/python /opt/tools/jwt_tool/jwt_tool.py"
   args:
@@ -32,7 +32,7 @@
   become_user: "{{ target_user }}"
   ignore_errors: yes
 
-- name: Configure jwt_tool settings
+- name: jwt_tool | Configure jwt_tool settings
   ansible.builtin.lineinfile:
     path: "{{ target_user_home }}/.jwt_tool/jwtconf.ini"
     regexp: "{{ item.regexp }}"
@@ -49,7 +49,7 @@
   become: yes
   become_user: "{{ target_user }}"
 
-- name: Create jwt_tool aliases
+- name: jwt_tool | Create jwt_tool aliases
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_aliases.d/jwt_tool.zsh"
     content: |
@@ -59,7 +59,7 @@
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
-- name: Add jwt_tool history commands
+- name: jwt_tool | Add jwt_tool history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/jwt_tool.history"
     content: |

@@ -1,5 +1,5 @@
 ---
-- name: Install gobuster, Go based TCP tunnel
+- name: gobuster | Install gobuster, Go based TCP tunnel
   ansible.builtin.shell:
     cmd: |
       export PATH="/opt/tools/bin:$PATH"
@@ -11,7 +11,7 @@
   become: yes
   become_user: "{{ target_user }}"
 
-- name: Add gobuster history commands
+- name: gobuster | Add gobuster history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/gobuster.history"
     content: |

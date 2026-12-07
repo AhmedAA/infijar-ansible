@@ -1,0 +1,4 @@
+# Profile "moderate" extends "basic" and adds name[casing], name[template],
+# name[imperative] and spell-var-name. Full ansible-lint runs happen outside
+# this sandbox (pip is blocked here); run them from the collection root.
+profile: moderate

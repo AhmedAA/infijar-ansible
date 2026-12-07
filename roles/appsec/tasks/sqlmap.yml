@@ -1,5 +1,5 @@
 ---
-- name: Clone SQLMap repository
+- name: sqlmap | Clone SQLMap repository
   ansible.builtin.git:
     repo: https://github.com/sqlmapproject/sqlmap.git
     dest: /opt/tools/sqlmap
@@ -7,7 +7,7 @@
     version: master
   become: yes
 
-- name: Symlink sqlmap to global path
+- name: sqlmap | Symlink sqlmap to global path
   ansible.builtin.file:
     src: /opt/tools/sqlmap/sqlmap.py
     dest: /opt/tools/bin/sqlmap
@@ -16,7 +16,7 @@
     mode: '0755'
   become: yes
 
-- name: Add SQLMap history commands
+- name: sqlmap | Add SQLMap history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/sqlmap.history"
     content: |

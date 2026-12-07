@@ -6,38 +6,34 @@
 # sources currently offer. apt tools are installed as-is, with no version
 # pinning or override; only the observed installed version is recorded.
 
-- name: Load common defaults
-  ansible.builtin.include_vars:
-    file: ../../common/defaults/main.yml
-
 # The built image purges /var/lib/apt/lists, so the cache is refreshed here;
 # without it the first runtime install on a fresh container fails.
 # The refresh is split from the install and never reports changed: a cache
 # refresh always does work, so reporting it would make every rerun look changed.
-- name: Refresh apt cache (never reports changed)
+- name: nmap | Refresh apt cache (never reports changed)
   ansible.builtin.apt:
     update_cache: yes
   changed_when: false
   become: yes
 
-- name: Install nmap
+- name: nmap | Install nmap
   ansible.builtin.apt:
     name: nmap
     state: present
     install_recommends: no
   become: yes
 
-- name: Detect installed nmap version
+- name: nmap | Detect installed nmap version
   ansible.builtin.command: nmap --version
   register: nmap_version_raw
   changed_when: false
   failed_when: false
 
-- name: Resolve nmap version for the tools csv
+- name: nmap | Resolve nmap version for the tools csv
   ansible.builtin.set_fact:
     nmap_record_version: "{{ nmap_version_raw.stdout | regex_findall('Nmap version ([0-9][^ ]*)') | first | default('unknown') }}"
 
-- name: Record nmap in installed_tools.csv
+- name: nmap | Record nmap in installed_tools.csv
   ansible.builtin.include_tasks: record_tool.yml
   vars:
     record_tool_name: nmap
@@ -45,7 +41,7 @@
     record_tool_source: https://nmap.org
     record_tool_description: Network exploration tool and security/port scanner
 
-- name: Create nmap history drop-in
+- name: nmap | Create nmap history drop-in
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/nmap.history"
     content: |
@@ -66,7 +62,7 @@
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
-- name: Create nmap aliases drop-in
+- name: nmap | Create nmap aliases drop-in
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_aliases.d/nmap.zsh"
     content: |

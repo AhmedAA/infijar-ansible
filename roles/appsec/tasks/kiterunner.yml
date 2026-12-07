@@ -1,5 +1,5 @@
 ---
-- name: Clone kiterunner repository
+- name: kiterunner | Clone kiterunner repository
   ansible.builtin.git:
     repo: https://github.com/assetnote/kiterunner.git
     dest: /opt/tools/kiterunner
@@ -7,7 +7,7 @@
     version: main
   become: yes
 
-- name: Ensure target user owns kiterunner directory
+- name: kiterunner | Ensure target user owns kiterunner directory
   ansible.builtin.file:
     path: /opt/tools/kiterunner
     owner: "{{ target_user }}"
@@ -15,7 +15,7 @@
     recurse: yes
   become: yes
 
-- name: Build kiterunner
+- name: kiterunner | Build kiterunner
   ansible.builtin.shell:
     executable: /bin/bash
     cmd: |
@@ -28,7 +28,7 @@
   become: yes
   become_user: "{{ target_user }}"
 
-- name: Symlink kr binary to global path
+- name: kiterunner | Symlink kr binary to global path
   ansible.builtin.file:
     src: /opt/tools/kiterunner/dist/kr
     dest: /opt/tools/bin/kr
@@ -36,7 +36,7 @@
     force: yes
   become: yes
 
-- name: Download and extract Kiterunner wordlists
+- name: kiterunner | Download and extract Kiterunner wordlists
   ansible.builtin.unarchive:
     src: "{{ item }}"
     dest: /opt/lists
@@ -47,7 +47,7 @@
     - https://wordlists-cdn.assetnote.io/data/kiterunner/routes-small.kite.tar.gz
   become: yes
 
-- name: Add kiterunner history commands
+- name: kiterunner | Add kiterunner history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/kiterunner.history"
     content: |

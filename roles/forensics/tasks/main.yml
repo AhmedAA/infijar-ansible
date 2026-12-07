@@ -1,8 +1,4 @@
 ---
-- name: Load common defaults
-  ansible.builtin.include_vars:
-    file: ../../common/defaults/main.yml
-
 - name: Install forensics tools from apt
   ansible.builtin.apt:
     name: "{{ forensics_apt_packages }}"

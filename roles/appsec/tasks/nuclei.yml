@@ -1,5 +1,5 @@
 ---
-- name: Install Nuclei using Go (via asdf)
+- name: nuclei | Install Nuclei using Go (via asdf)
   ansible.builtin.shell:
     executable: /bin/bash
     cmd: |
@@ -11,7 +11,7 @@
   become: yes
   become_user: "{{ target_user }}"
 
-- name: Update Nuclei templates
+- name: nuclei | Update Nuclei templates
   ansible.builtin.shell:
     executable: /bin/bash
     cmd: |
@@ -22,7 +22,7 @@
   become: yes
   become_user: "{{ target_user }}"
 
-- name: Add Nuclei history commands
+- name: nuclei | Add Nuclei history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/nuclei.history"
     content: |

@@ -1,12 +1,12 @@
 ---
-- name: Create feroxbuster tool directory
+- name: feroxbuster | Create feroxbuster tool directory
   ansible.builtin.file:
     path: /opt/tools/feroxbuster
     state: directory
     mode: '0755'
   become: yes
 
-- name: Download and install feroxbuster
+- name: feroxbuster | Download and install feroxbuster
   ansible.builtin.shell:
     cmd: curl -sL https://raw.githubusercontent.com/epi052/feroxbuster/master/install-nix.sh | bash
     chdir: /opt/tools/feroxbuster
@@ -14,7 +14,7 @@
     creates: /opt/tools/feroxbuster/feroxbuster
   become: yes
 
-- name: Symlink feroxbuster to global path
+- name: feroxbuster | Symlink feroxbuster to global path
   ansible.builtin.file:
     src: /opt/tools/feroxbuster/feroxbuster
     dest: /opt/tools/bin/feroxbuster
@@ -22,7 +22,7 @@
     force: yes
   become: yes
 
-- name: Create feroxbuster aliases
+- name: feroxbuster | Create feroxbuster aliases
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_aliases.d/feroxbuster.zsh"
     content: |
@@ -32,7 +32,7 @@
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
-- name: Add feroxbuster history commands
+- name: feroxbuster | Add feroxbuster history commands
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/feroxbuster.history"
     content: |

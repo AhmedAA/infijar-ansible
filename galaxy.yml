@@ -11,4 +11,7 @@ authors:
 
 description: Collection to install various offensive security tools.
 
+license:
+- MIT-0
+
 repository: https://github.com/AhmedAA/infijar-ansible

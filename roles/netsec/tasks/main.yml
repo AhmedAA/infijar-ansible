@@ -3,10 +3,6 @@
 # in selected_tools (e.g. ["nmap"]) runs only those per-tool task files, which
 # is how the runtime install playbook selects tools.
 
-- name: Load common defaults
-  ansible.builtin.include_vars:
-    file: ../../common/defaults/main.yml
-
 - name: Include nmap per-tool tasks
   ansible.builtin.include_tasks: nmap.yml
   when: selected_tools | default([]) | length == 0 or 'nmap' in selected_tools
