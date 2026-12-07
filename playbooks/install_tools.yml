@@ -12,14 +12,14 @@
 - name: Install individual tools into a running container
   hosts: "{{ target_hosts | default('localhost') }}"
   connection: local
-  become: yes
+  become: true
 
   vars:
     selected_tools: []
     tool_versions: {}
     # Per-tool support lives in the netsec role; keep this list in sync with
     # its per-tool task files and its unknown-name guard.
-    known_tools: ['nmap']
+    known_tools: ["nmap"]
     target_user: "{{ lookup('ansible.builtin.env', 'USER') | default('root', true) }}"
     target_user_home: "{{ ansible_env.HOME }}"
 

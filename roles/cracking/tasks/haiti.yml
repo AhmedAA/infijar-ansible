@@ -3,7 +3,7 @@
   ansible.builtin.shell:
     cmd: |
       /usr/local/rvm/bin/rvm {{ rvm_default_ruby }}@haiti --create do gem install haiti-hash
-  become: yes
+  become: true
   args:
     creates: /usr/local/rvm/gems/ruby-{{ rvm_default_ruby }}@haiti/bin/haiti
 
@@ -12,7 +12,7 @@
     dest: "{{ target_user_home }}/.zsh_aliases.d/haiti.zsh"
     content: |
       alias haiti='/usr/local/rvm/gems/ruby-{{ rvm_default_ruby }}@haiti/wrappers/ruby /usr/local/rvm/gems/ruby-{{ rvm_default_ruby }}@haiti/bin/haiti'
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
@@ -24,6 +24,6 @@
       haiti --extended $HASH
       haiti --no-color --short $HASH
       haiti samples $REF
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

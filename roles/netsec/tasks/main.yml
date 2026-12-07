@@ -10,7 +10,6 @@
 - name: Run full netsec role
   when: selected_tools | default([]) | length == 0
   block:
-
     # Wireshark asks if non-root users should be able to capture packets.
     # We pre-answer 'yes' to prevent the build from hanging.
     - name: Pre-configure Wireshark (debconf)
@@ -18,20 +17,20 @@
         name: wireshark-common
         question: wireshark-common/install-setuid
         vtype: boolean
-        value: 'true'
-      become: yes
+        value: "true"
+      become: true
 
     - name: Install Network Security tools (APT)
       ansible.builtin.apt:
         name: "{{ netsec_apt_packages }}"
         state: present
-        install_recommends: no
-      become: yes
+        install_recommends: false
+      become: true
 
     - name: Create Wireshark .desktop entry
       ansible.builtin.copy:
         dest: "/usr/share/applications/wireshark.desktop"
-        mode: '0644'
+        mode: "0644"
         owner: root
         group: root
         content: |
@@ -50,7 +49,7 @@
       ansible.builtin.copy:
         dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
         content: "{{ item.content }}"
-        mode: '0644'
+        mode: "0644"
         owner: "{{ target_user }}"
         group: "{{ target_user }}"
       loop:

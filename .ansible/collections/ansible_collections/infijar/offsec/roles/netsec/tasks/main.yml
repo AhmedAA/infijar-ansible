@@ -1,0 +1,119 @@
+---
+# Full-role path runs when selected_tools is empty or undefined. Naming tools
+# in selected_tools (e.g. ["nmap"]) runs only those per-tool task files, which
+# is how the runtime install playbook selects tools.
+
+- name: Include nmap per-tool tasks
+  ansible.builtin.include_tasks: nmap.yml
+  when: selected_tools | default([]) | length == 0 or 'nmap' in selected_tools
+
+- name: Run full netsec role
+  when: selected_tools | default([]) | length == 0
+  block:
+    # Wireshark asks if non-root users should be able to capture packets.
+    # We pre-answer 'yes' to prevent the build from hanging.
+    - name: Pre-configure Wireshark (debconf)
+      ansible.builtin.debconf:
+        name: wireshark-common
+        question: wireshark-common/install-setuid
+        vtype: boolean
+        value: "true"
+      become: true
+
+    - name: Install Network Security tools (APT)
+      ansible.builtin.apt:
+        name: "{{ netsec_apt_packages }}"
+        state: present
+        install_recommends: false
+      become: true
+
+    - name: Create Wireshark .desktop entry
+      ansible.builtin.copy:
+        dest: "/usr/share/applications/wireshark.desktop"
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Desktop Entry]
+          Name=Wireshark
+          Comment=Network packet analyser
+          Exec=/usr/bin/wireshark
+          Icon=/usr/share/icons/Papirus/16x16/apps/wireshark.svg
+          Terminal=false
+          Type=Application
+          StartupNotify=true
+          Categories=Infijar;NetSec;
+          MimeType=text/plain;
+
+    - name: Create Netsec history drop-ins
+      ansible.builtin.copy:
+        dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
+        content: "{{ item.content }}"
+        mode: "0644"
+        owner: "{{ target_user }}"
+        group: "{{ target_user }}"
+      loop:
+        - filename: tshark
+          content: |
+            tshark -i eth0 -w capture.pcap
+            tshark -r capture.pcap
+            tshark -F pcap -r capture.pcapng -w capture.pcap
+
+        - filename: hping3
+          content: |
+            hping3 $TARGET
+
+        - filename: masscan
+          content: |
+            masscan -v -p 1-65535 --rate=10000 -e "$INTERFACE" 192.168.56.0/24
+            masscan -v -p 1-65535,U:1-65535 --rate=10000 -e "$INTERFACE" 192.168.56.0/24
+
+        - filename: netdiscover
+          content: |
+            netdiscover -p
+            netdiscover -i "$INTERFACE" -r 192.168.1.0/24
+
+        - filename: tcpdump
+          content: |
+            tcpdump -i eth0 -w capture.pcap
+
+        - filename: iptables
+          content: |
+            iptables -L
+
+        - filename: traceroute
+          content: |
+            traceroute $TARGET
+
+        - filename: rdesktop
+          content: |
+            rdesktop -u USER -p PASSWORD -d DOMAIN
+
+        - filename: hydra
+          content: |
+            hydra -l USER -P passwords.txt -s PORT -f $TARGET http-get /admin
+
+        - filename: xfreerdp
+          content: |
+            xfreerdp3 /d:"DOMAIN" /u:"USER" /pth:"NT_HASH" /v:"$TARGET" /cert-ignore /dynamic-resolution
+            xfreerdp3 /d:"DOMAIN" /u:"USER" /pth:"NT_HASH" /v:"$TARGET" /cert-ignore /drive:"SHARENAME,LOCALPATH" /dynamic-resolution
+            xfreerdp3 /d:"DOMAIN" /u:"USER" /p:"PASSWORD" /v:"$TARGET" /cert-ignore /dynamic-resolution
+            xfreerdp3 /d:"DOMAIN" /u:"USER" /p:"PASSWORD" /v:"$TARGET" /cert-ignore /drive:"SHARENAME,LOCALPATH" /dynamic-resolution
+
+        - filename: mitmproxy
+          content: |
+            mitmproxy
+            mitmproxy --listen-host "HOST" --listen-port "PORT"
+
+    - name: Include Chisel setup
+      ansible.builtin.include_tasks: chisel.yml
+
+    - name: Include proxychains setup
+      ansible.builtin.include_tasks: proxychains.yml
+
+- name: Fail on unknown selected tools
+  ansible.builtin.fail:
+    msg: >-
+      Unknown tool(s) in selected_tools: {{ selected_tools | difference(['nmap']) | join(', ') }}.
+      The netsec role currently provides per-tool tasks for: nmap.
+  when: selected_tools | default([]) | difference(['nmap']) | length > 0

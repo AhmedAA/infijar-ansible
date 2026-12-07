@@ -5,19 +5,19 @@
   register: asdf_plugin_add
   failed_when: asdf_plugin_add.rc != 0 and "already added" not in asdf_plugin_add.stderr
   changed_when: asdf_plugin_add.rc == 0
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: Install specific Golang versions
   ansible.builtin.command:
     cmd: /opt/tools/bin/asdf install golang latest
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: Set global Golang version
   ansible.builtin.command:
     cmd: /opt/tools/bin/asdf set --home golang latest
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: Configure Go environment variables in shell
@@ -28,6 +28,6 @@
       source ~/.asdf/plugins/golang/set-env.zsh
       export GOPATH=$(go env GOPATH)
       export GO111MODULE=auto
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

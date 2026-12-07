@@ -12,16 +12,16 @@
 # refresh always does work, so reporting it would make every rerun look changed.
 - name: nmap | Refresh apt cache (never reports changed)
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
   changed_when: false
-  become: yes
+  become: true
 
 - name: nmap | Install nmap
   ansible.builtin.apt:
     name: nmap
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 
 - name: nmap | Detect installed nmap version
   ansible.builtin.command: nmap --version
@@ -58,7 +58,7 @@
       nmap -sS -p 3268,3269 "$TARGET"
       nmap -sU --min-rate 5000 -p- $TARGET
       nmap -sCV -v -O -p- $TARGET -oN OUTPUT
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
@@ -68,6 +68,6 @@
     content: |
       alias scan-range='nmap -T5 -n -sn'
       alias nse='ls /usr/share/nmap/scripts | grep '
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

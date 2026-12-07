@@ -1,7 +1,7 @@
-#SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: MIT-0
 ---
 galaxy_info:
   standalone: false
-  description: 'Forensics tooling'
+  description: "Forensics tooling"
 
 dependencies: []

@@ -8,7 +8,7 @@
       asdf reshim golang
   args:
     creates: "{{ target_user_home }}/.asdf/shims/gobuster"
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: gobuster | Add gobuster history commands
@@ -22,6 +22,6 @@
       gobuster dir -w `fzf-wordlists` -u http://192.168.56.0:8000/
       gobuster dns -d "$TARGET" -w `fzf-wordlists`
       gobuster vhost -u "$TARGET" -w `fzf-wordlists` --append-domain
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

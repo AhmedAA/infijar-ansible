@@ -3,7 +3,7 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: '0755'
+    mode: "0755"
     owner: root
     group: root
   loop:
@@ -14,7 +14,7 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: '0755'
+    mode: "0755"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
   loop:
@@ -26,7 +26,7 @@
     dest: "{{ target_user_home }}/.zshrc.d/01-paths.zsh"
     content: |
       export PATH=/opt/tools/bin:{{ target_user_home }}/.local/bin:$PATH
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
@@ -34,5 +34,5 @@
   ansible.builtin.copy:
     src: starship.toml
     dest: "{{ target_user_home }}/.config/starship.toml"
-    mode: '0644'
-  become: yes
+    mode: "0644"
+  become: true

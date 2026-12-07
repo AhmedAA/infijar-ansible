@@ -5,16 +5,16 @@
     dest: /opt/lists/seclists
     depth: 1
     version: master
-    force: yes
-  become: yes
+    force: true
+  become: true
 
 - name: Extract rockyou.txt
   ansible.builtin.unarchive:
     src: /opt/lists/seclists/Passwords/Leaked-Databases/rockyou.txt.tar.gz
     dest: /opt/lists/
-    remote_src: yes
+    remote_src: true
     creates: /opt/lists/rockyou.txt
-  become: yes
+  become: true
 
 - name: Remove SecLists metadata and git history
   ansible.builtin.file:
@@ -27,23 +27,23 @@
     - /opt/lists/seclists/LICENSE
     - /opt/lists/seclists/CONTRIBUTING.md
     - /opt/lists/seclists/README.md
-  become: yes
+  become: true
 
 - name: Ensure /usr/share/wordlists directory exists
   ansible.builtin.file:
     path: /usr/share/wordlists
     state: directory
-    mode: '0755'
-  become: yes
+    mode: "0755"
+  become: true
 
 - name: Create standard wordlist symlinks
   ansible.builtin.file:
     src: "{{ item.src }}"
     dest: "{{ item.dest }}"
     state: link
-    force: yes
+    force: true
   loop:
-    - { src: '/opt/lists/seclists', dest: '/usr/share/seclists' }
-    - { src: '/opt/lists/seclists', dest: '/usr/share/wordlists/seclists' }
-    - { src: '/opt/lists/rockyou.txt', dest: '/usr/share/wordlists/rockyou.txt' }
-  become: yes
+    - { src: "/opt/lists/seclists", dest: "/usr/share/seclists" }
+    - { src: "/opt/lists/seclists", dest: "/usr/share/wordlists/seclists" }
+    - { src: "/opt/lists/rockyou.txt", dest: "/usr/share/wordlists/rockyou.txt" }
+  become: true

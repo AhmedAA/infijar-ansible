@@ -1,5 +1,5 @@
 ---
-### START glow
+# ## START glow
 - name: Install Glow, a markdown reader
   ansible.builtin.shell:
     cmd: |
@@ -9,7 +9,7 @@
       asdf reshim golang
   args:
     creates: "{{ target_user_home }}/.asdf/shims/glow"
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 ### END glow
 
@@ -17,7 +17,7 @@
 - name: Install pyftpdlib, an FTP server module
   ansible.builtin.shell:
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install pyftpdlib"
-  become: yes
+  become: true
   register: pip_install_result
   changed_when: "'Requirement already satisfied' not in pip_install_result.stdout"
 
@@ -28,7 +28,7 @@
       # pyftpdlib Aliases
       alias ftp-server="python3 -m pyftpdlib"
       alias ftp-write="python3 -m pyftpdlib -w"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 ### END pyftpd
@@ -38,35 +38,35 @@
   ansible.builtin.get_url:
     url: https://dl.yarnpkg.com/debian/pubkey.gpg
     dest: /tmp/yarn.gpg.armored
-    mode: '0644'
+    mode: "0644"
 
 - name: De-armor Yarn GPG key into trusted.gpg.d
   ansible.builtin.shell:
     cmd: gpg --dearmor --yes --output /etc/apt/trusted.gpg.d/yarn.gpg /tmp/yarn.gpg.armored
   args:
     creates: /etc/apt/trusted.gpg.d/yarn.gpg
-  become: yes
+  become: true
 
 - name: Ensure correct permissions on Yarn GPG key
   ansible.builtin.file:
     path: /etc/apt/trusted.gpg.d/yarn.gpg
-    mode: '0644'
+    mode: "0644"
     owner: root
     group: root
-  become: yes
+  become: true
 
 - name: Add Yarn repository
   ansible.builtin.apt_repository:
     repo: "deb https://dl.yarnpkg.com/debian/ stable main"
     filename: yarn
     state: present
-    update_cache: yes
-  become: yes
+    update_cache: true
+  become: true
 
 - name: Install Yarn
   ansible.builtin.apt:
     name: yarn
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 ### END yarn

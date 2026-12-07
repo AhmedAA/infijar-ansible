@@ -3,7 +3,7 @@
   ansible.builtin.file:
     path: /opt/tools/bin
     state: directory
-    mode: '0755'
+    mode: "0755"
     owner: root
     group: root
 
@@ -21,7 +21,7 @@
   ansible.builtin.uri:
     url: https://api.github.com/repos/asdf-vm/asdf/releases/latest
     method: GET
-    return_content: yes
+    return_content: true
     headers:
       Accept: "application/vnd.github.v3+json"
   register: asdf_release_data
@@ -38,8 +38,8 @@
   ansible.builtin.unarchive:
     src: "{{ asdf_download_url }}"
     dest: /opt/tools/bin
-    remote_src: yes
-    mode: '0755'
+    remote_src: true
+    mode: "0755"
     creates: /opt/tools/bin/asdf
 
 - name: Ensure asdf completions directory exists for user
@@ -48,14 +48,14 @@
     state: directory
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0755'
+    mode: "0755"
 
 - name: Generate asdf zsh completion
   ansible.builtin.shell:
     cmd: /opt/tools/bin/asdf completion zsh > "{{ target_user_home }}/.asdf/completions/_asdf"
   args:
     creates: "{{ target_user_home }}/.asdf/completions/_asdf"
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: Create asdf shell configuration
@@ -69,6 +69,6 @@
       fpath=($HOME/.asdf/completions $fpath)
       # initialise completions with ZSH's compinit
       autoload -Uz compinit && compinit
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

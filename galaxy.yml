@@ -1,3 +1,4 @@
+---
 namespace: infijar
 
 name: offsec
@@ -7,11 +8,11 @@ version: 1.0.0
 readme: README.md
 
 authors:
-- AhmedAA
+  - AhmedAA
 
 description: Collection to install various offensive security tools.
 
 license:
-- MIT-0
+  - MIT-0
 
 repository: https://github.com/AhmedAA/infijar-ansible

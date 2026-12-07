@@ -3,14 +3,14 @@
   ansible.builtin.apt:
     name: "{{ forensics_apt_packages }}"
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 
 - name: Create forensics history drop-ins
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
     content: "{{ item.content }}"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
   loop:
@@ -35,10 +35,10 @@
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_aliases.d/{{ item.filename }}.zsh"
     content: "{{ item.content }}"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
   loop:
     - filename: binwalk
-      content: |
+      content: |-
         alias binwalk='binwalk --run-as=root'

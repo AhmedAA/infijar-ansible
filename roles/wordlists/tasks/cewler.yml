@@ -4,7 +4,7 @@
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pipx install --system-site-packages cewler"
   args:
     creates: "{{ target_user_home }}/.local/bin/cewler"
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: Add cewler history commands
@@ -13,6 +13,6 @@
     content: |
       cewler --output cewler.txt "$TARGET"                                                                                                                     │
       cewler --output cewler.txt --depth 5 --lowercase --min-word-length 2 --without-numbers "$TARGET"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

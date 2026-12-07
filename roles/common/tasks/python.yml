@@ -1,3 +1,4 @@
+---
 # - name: Install Python
 #   ansible.builtin.apt:
 #     name:
@@ -14,22 +15,22 @@
     name:
       - python3-venv
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 
 - name: Clone Pyenv repository
   ansible.builtin.git:
     repo: https://github.com/pyenv/pyenv.git
     dest: "{{ pyenv_root }}"
     version: master
-  become: yes
+  become: true
 
 - name: Create Pyenv plugins directory
   ansible.builtin.file:
     path: "{{ pyenv_root }}/plugins"
     state: directory
-    mode: '0755'
-  become: yes
+    mode: "0755"
+  become: true
 
 - name: Install Pyenv plugins
   ansible.builtin.git:
@@ -37,19 +38,19 @@
     dest: "{{ pyenv_root }}/plugins/{{ item.name }}"
     version: master
   loop:
-    - { name: 'pyenv-virtualenv', repo: 'https://github.com/pyenv/pyenv-virtualenv.git' }
-    - { name: 'pyenv-update', repo: 'https://github.com/pyenv/pyenv-update.git' }
-    - { name: 'pyenv-doctor', repo: 'https://github.com/pyenv/pyenv-doctor.git' }
-  become: yes
+    - { name: "pyenv-virtualenv", repo: "https://github.com/pyenv/pyenv-virtualenv.git" }
+    - { name: "pyenv-update", repo: "https://github.com/pyenv/pyenv-update.git" }
+    - { name: "pyenv-doctor", repo: "https://github.com/pyenv/pyenv-doctor.git" }
+  become: true
 
 - name: Compile Pyenv dynamic bash extension
   ansible.builtin.shell:
     cmd: src/configure && make -C src
     chdir: "{{ pyenv_root }}"
   args:
-    creates: "{{ pyenv_root }}/src/libexec/pyenv-realpath.dylib" 
-  become: yes
-  ignore_errors: yes
+    creates: "{{ pyenv_root }}/src/libexec/pyenv-realpath.dylib"
+  become: true
+  ignore_errors: true
 
 - name: Install Python versions
   ansible.builtin.shell:
@@ -67,19 +68,19 @@
           export CFLAGS="-std=gnu89 -Wno-error=implicit-function-declaration"
           ;;
       esac
-      
+
       pyenv install {{ item }}
   loop: "{{ pyenv_python_versions }}"
   args:
     creates: "{{ pyenv_root }}/versions/{{ item }}/bin/python"
-  become: yes
+  become: true
 
 - name: Install virtualenv for Python 2 versions
   ansible.builtin.shell:
     cmd: "{{ pyenv_root }}/versions/{{ item }}/bin/pip install --no-cache-dir virtualenv"
   loop: "{{ pyenv_python_versions }}"
   when: item.startswith('2.')
-  become: yes
+  become: true
 
 - name: Upgrade pip and install wheel for all versions
   ansible.builtin.shell:
@@ -92,7 +93,7 @@
       "$PREFIX/bin/pip" install --upgrade pip
       "$PREFIX/bin/pip" install wheel
   loop: "{{ pyenv_python_versions }}"
-  become: yes
+  become: true
 
 - name: Set global Python version
   ansible.builtin.shell:
@@ -101,7 +102,7 @@
       export PATH="{{ pyenv_root }}/bin:$PATH"
       eval "$(pyenv init -)"
       pyenv global {{ pyenv_python_versions | join(' ') }}
-  become: yes
+  become: true
   changed_when: false
 
 - name: Install pipx via primary Python
@@ -109,7 +110,7 @@
     cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install pipx"
   args:
     creates: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pipx"
-  become: yes
+  become: true
 
 - name: Configure Pyenv in shell environment
   ansible.builtin.copy:
@@ -118,11 +119,11 @@
       # Pyenv Configuration
       export PYENV_ROOT="{{ pyenv_root }}"
       export PATH="$PYENV_ROOT/bin:$PATH"
-      
+
       if command -v pyenv 1>/dev/null 2>&1; then
         eval "$(pyenv init -)"
         eval "$(pyenv virtualenv-init -)"
       fi
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

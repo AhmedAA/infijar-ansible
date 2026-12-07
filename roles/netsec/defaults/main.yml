@@ -3,7 +3,6 @@
 # runs only those tools' per-tool task files; when empty or undefined the full
 # role runs unchanged. Overridable as an extra var at runtime.
 selected_tools: []
-
 # nmap has a dedicated per-tool task file (tasks/nmap.yml) and is installed by
 # that file, not by the batch below.
 netsec_apt_packages:

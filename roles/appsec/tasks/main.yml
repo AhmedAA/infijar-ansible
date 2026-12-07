@@ -3,14 +3,14 @@
   ansible.builtin.apt:
     name: "{{ appsec_apt_packages }}"
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 
 - name: Create AppSec history drop-ins
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
     content: "{{ item.content }}"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
   loop:

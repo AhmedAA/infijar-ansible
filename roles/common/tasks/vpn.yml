@@ -3,4 +3,4 @@
   ansible.builtin.apt:
     name: openvpn
     state: present
-    install_recommends: no
+    install_recommends: false

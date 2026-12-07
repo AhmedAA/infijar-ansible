@@ -3,8 +3,8 @@
   ansible.builtin.apt:
     name: "{{ build_dependencies }}"
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 
 # - name: Autoremove unneeded packages
 #   ansible.builtin.apt:

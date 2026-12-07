@@ -10,8 +10,8 @@
       - libbz2-dev
       - libcompress-raw-lzma-perl
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 
 - name: Clone John the Ripper repository
   ansible.builtin.git:
@@ -19,7 +19,7 @@
     dest: /opt/tools/john
     depth: 1
     version: bleeding-jumbo
-  become: yes
+  become: true
 
 - name: Build John the Ripper
   ansible.builtin.shell:
@@ -27,7 +27,7 @@
     chdir: /opt/tools/john/src
   args:
     creates: /opt/tools/john/run/john
-  become: yes
+  become: true
 
 - name: Add John binaries to PATH
   ansible.builtin.copy:
@@ -35,7 +35,7 @@
     content: |
       # John the Ripper
       export PATH="$PATH:/opt/tools/john/run"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
@@ -48,6 +48,6 @@
       john --wordlist=`fzf-wordlists` ASREProastables.txt                                                                                                      │
       hjohn ASREProastables.txt                                                                                                                                │
       hjohn '$DCC2$10240#user#bb38628253e7681553b72e7da3adf305'
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

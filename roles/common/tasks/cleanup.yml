@@ -4,14 +4,14 @@
   ansible.builtin.apt:
     name: "{{ build_dependencies }}"
     state: absent
-    autoremove: yes
-    clean: yes
-  become: yes
+    autoremove: true
+    clean: true
+  become: true
 
 - name: Autoremove unneeded packages
   ansible.builtin.apt:
-    autoremove: yes
+    autoremove: true
 
 - name: Clean apt package cache
   ansible.builtin.apt:
-    clean: yes
+    clean: true

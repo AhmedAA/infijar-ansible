@@ -3,14 +3,14 @@
   ansible.builtin.apt:
     name: "{{ wordlist_apt_packages }}"
     state: present
-    install_recommends: no
-  become: yes
+    install_recommends: false
+  become: true
 
 - name: Create wordlist history drop-ins
   ansible.builtin.copy:
     dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
     content: "{{ item.content }}"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
   loop:
@@ -26,13 +26,13 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: '0755'
+    mode: "0755"
     owner: root
     group: root
   loop:
     - /opt/rules
     - /opt/lists
-  become: yes
+  become: true
 
 - name: Install default creds cheat sheet
   ansible.builtin.include_tasks: default_creds.yml

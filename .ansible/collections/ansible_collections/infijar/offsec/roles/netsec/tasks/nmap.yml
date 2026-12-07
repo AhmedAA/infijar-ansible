@@ -1,0 +1,73 @@
+---
+# Per-tool task file for nmap. Shared by the full netsec role and the
+# per-tool selection path, so build-time and runtime installs produce the same
+# package, snippets and csv row. nmap is installed here, not in the batch.
+# nmap comes from the Debian archive, so the version is whatever the configured
+# sources currently offer. apt tools are installed as-is, with no version
+# pinning or override; only the observed installed version is recorded.
+
+# The built image purges /var/lib/apt/lists, so the cache is refreshed here;
+# without it the first runtime install on a fresh container fails.
+# The refresh is split from the install and never reports changed: a cache
+# refresh always does work, so reporting it would make every rerun look changed.
+- name: nmap | Refresh apt cache (never reports changed)
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+  become: true
+
+- name: nmap | Install nmap
+  ansible.builtin.apt:
+    name: nmap
+    state: present
+    install_recommends: false
+  become: true
+
+- name: nmap | Detect installed nmap version
+  ansible.builtin.command: nmap --version
+  register: nmap_version_raw
+  changed_when: false
+  failed_when: false
+
+- name: nmap | Resolve nmap version for the tools csv
+  ansible.builtin.set_fact:
+    nmap_record_version: "{{ nmap_version_raw.stdout | regex_findall('Nmap version ([0-9][^ ]*)') | first | default('unknown') }}"
+
+- name: nmap | Record nmap in installed_tools.csv
+  ansible.builtin.include_tasks: record_tool.yml
+  vars:
+    record_tool_name: nmap
+    record_tool_version: "{{ nmap_record_version }}"
+    record_tool_source: https://nmap.org
+    record_tool_description: Network exploration tool and security/port scanner
+
+- name: nmap | Create nmap history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/nmap.history"
+    content: |
+      nmap --script 'smb-enum*' --script-args unsafe=1 -T5 "$TARGET"
+      nmap --script broadcast-dhcp-discover
+      nmap --script dns-srv-enum --script-args dns-srv-enum.domain="$DOMAIN"
+      nmap --script http-ntlm-info --script-args http-ntlm-info.root=/ews/ -p 443 mx.example.com
+      nmap --script smb-enum-shares -p 139,445 -T4 -Pn "$TARGET"
+      nmap --script=ldap-search -p 389 "$TARGET"
+      nmap -Pn -v -sS -F "$TARGET"
+      nmap -p 5900 --script=realvnc-auth-bypass "$TARGET"
+      nmap -sC -sV -p 139,445,80,21 "$TARGET"
+      nmap -sS -n --open -p 88 "$TARGET"
+      nmap -sS -p 3268,3269 "$TARGET"
+      nmap -sU --min-rate 5000 -p- $TARGET
+      nmap -sCV -v -O -p- $TARGET -oN OUTPUT
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: nmap | Create nmap aliases drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_aliases.d/nmap.zsh"
+    content: |
+      alias scan-range='nmap -T5 -n -sn'
+      alias nse='ls /usr/share/nmap/scripts | grep '
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

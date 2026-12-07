@@ -13,7 +13,7 @@ target_user_home: "/root"
 # it. Matched as a substring, like Exegol's original history-dump alias.
 # Changing it strands the history written by older builds, so treat it as
 # frozen.
-infijar_history_marker: '# -=- YOUR COMMANDS BELOW -=-'
+infijar_history_marker: "# -=- YOUR COMMANDS BELOW -=-"
 
 rvm_default_ruby: "3.2.2"
 rvm_additional_rubies:

@@ -23,7 +23,7 @@
   ansible.builtin.assemble:
     src: "{{ target_user_home }}/.zsh_history.d"
     dest: "{{ target_user_home }}/.zsh_history.preset"
-    mode: '0600'
+    mode: "0600"
 
 - name: Rebuild the shell history around the user-history marker
   ansible.builtin.shell:

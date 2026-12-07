@@ -8,7 +8,7 @@
       asdf reshim golang
   args:
     creates: "{{ target_user_home }}/.asdf/shims/nuclei"
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: nuclei | Update Nuclei templates
@@ -19,7 +19,7 @@
       nuclei -update-templates
   args:
     creates: "{{ target_user_home }}/nuclei-templates/README.md"
-  become: yes
+  become: true
   become_user: "{{ target_user }}"
 
 - name: nuclei | Add Nuclei history commands
@@ -28,6 +28,6 @@
     content: |
       nuclei -u $TARGET
       nuclei -l urls.txt -t cves/ -o results.txt
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

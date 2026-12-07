@@ -15,4 +15,4 @@
 
 - name: (VM) Autoremove unneeded packages
   ansible.builtin.apt:
-    autoremove: yes
+    autoremove: true

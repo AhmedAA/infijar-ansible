@@ -5,14 +5,14 @@
     dest: /opt/tools/CeWL
     depth: 1
     version: master
-  become: yes
+  become: true
 
 - name: Create CeWL gemset and install dependencies
   ansible.builtin.shell:
     cmd: |
       /usr/local/rvm/bin/rvm 3.1.2@cewl --create do gem install mime mime-types mini_exiftool nokogiri rubyzip spider
       /usr/local/rvm/bin/rvm 3.1.2@cewl --create do bundle install --gemfile /opt/tools/CeWL/Gemfile
-  become: yes
+  become: true
   args:
     creates: /opt/tools/CeWL/Gemfile.lock
 
@@ -21,7 +21,7 @@
     dest: "{{ target_user_home }}/.zsh_aliases.d/cewl.zsh"
     content: |
       alias cewl='/usr/local/rvm/gems/ruby-3.1.2@cewl/wrappers/ruby /opt/tools/CeWL/cewl.rb'
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
 
@@ -30,6 +30,6 @@
     dest: "{{ target_user_home }}/.zsh_history.d/cewl.history"
     content: |
       cewl --depth 10 --with-numbers --write cewl.txt "$TARGET"
-    mode: '0644'
+    mode: "0644"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"

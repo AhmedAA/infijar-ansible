@@ -1,0 +1,17 @@
+---
+appsec_apt_packages:
+  - dirb
+  - prips
+
+# Mirrors roles/common/defaults/main.yml; keep in sync.
+target_user: "root"
+target_user_home: "/root"
+rvm_default_ruby: "3.2.2"
+pyenv_root: "/opt/tools/pyenv"
+pyenv_python_versions:
+  - "3.11.9"
+  - "3.13.0"
+  - "3.10.13"
+  - "2.7.18"
+burp_community: true
+burp_pro: false

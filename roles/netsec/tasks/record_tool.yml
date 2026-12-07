@@ -12,17 +12,17 @@
   ansible.builtin.file:
     path: "{{ target_user_home | default('/root') }}/.local/share/infijar"
     state: directory
-    mode: '0755'
-  become: yes
+    mode: "0755"
+  become: true
 
 - name: Create installed_tools.csv with header when absent
   ansible.builtin.copy:
     dest: "{{ target_user_home | default('/root') }}/.local/share/infijar/installed_tools.csv"
     content: |
       tool,version,source,description
-    mode: '0644'
-    force: no
-  become: yes
+    mode: "0644"
+    force: false
+  become: true
 
 - name: Record tool row in installed_tools.csv
   ansible.builtin.lineinfile:
@@ -31,4 +31,4 @@
     line: "{{ record_tool_name }},{{ record_tool_version }},{{ record_tool_source }},{{ record_tool_description }}"
     insertafter: EOF
     state: present
-  become: yes
+  become: true

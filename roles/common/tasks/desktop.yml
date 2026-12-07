@@ -16,19 +16,19 @@
       - librsvg2-common
       - papirus-icon-theme
     state: present
-    install_recommends: no
+    install_recommends: false
 
 - name: Copy VNC start script from template
   ansible.builtin.template:
     src: start-desktop.j2
     dest: /usr/local/bin/start-desktop
-    mode: '0755'
+    mode: "0755"
 
 - name: Copy VNC stop script from files
   ansible.builtin.copy:
     src: desktop/stop-desktop
     dest: /usr/local/bin/stop-desktop
-    mode: '0755'
+    mode: "0755"
 
 - name: Ensure tigervnc directory exists for the user
   ansible.builtin.file:
@@ -36,7 +36,7 @@
     state: directory
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0755'
+    mode: "0755"
 
 - name: Copy xstartup config file
   ansible.builtin.copy:
@@ -44,8 +44,8 @@
     dest: "{{ target_user_home }}/.config/tigervnc"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0755'
-  become: yes
+    mode: "0755"
+  become: true
   become_user: "{{ target_user }}"
 
 - name: Touch .Xauthority file
@@ -61,7 +61,7 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: '0755'
+    mode: "0755"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
   loop:
@@ -77,7 +77,7 @@
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
     creates: "{{ target_user_home }}/.themes/Gruvbox-B-LB-Dark-Soft"
-  become: yes
+  become: true
 
 - name: Apply XFCE xsettings
   ansible.builtin.copy:
@@ -85,7 +85,7 @@
     dest: "{{ target_user_home }}/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0644'
+    mode: "0644"
 
 - name: Apply XFCE xfwm settings
   ansible.builtin.copy:
@@ -93,7 +93,7 @@
     dest: "{{ target_user_home }}/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0644'
+    mode: "0644"
 
 - name: Apply XFCE desktop settings
   ansible.builtin.copy:
@@ -101,7 +101,7 @@
     dest: "{{ target_user_home }}/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0644'
+    mode: "0644"
 
 - name: Apply XFCE applications menu settings
   ansible.builtin.copy:
@@ -109,7 +109,7 @@
     dest: "{{ target_user_home }}/.config/menus/xfce-applications.menu"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0644'
+    mode: "0644"
 
 - name: Apply terminator config
   ansible.builtin.copy:
@@ -117,29 +117,29 @@
     dest: "{{ target_user_home }}/.config/terminator/config"
     owner: "{{ target_user }}"
     group: "{{ target_user }}"
-    mode: '0644'
+    mode: "0644"
 
 - name: Add directory entry in the menu overview
   ansible.builtin.copy:
     src: desktop/infijar.directory
     dest: "/usr/share/desktop-directories/infijar.directory"
-    mode: '0644'
+    mode: "0644"
     owner: root
     group: root
-  become: yes
+  become: true
 
 - name: Create directory for backgrounds
   ansible.builtin.file:
     path: "/usr/share/backgrounds/infijar"
     state: directory
-    mode: '0755'
-  become: yes
+    mode: "0755"
+  become: true
 
 - name: Deploy custom wallpaper image
   ansible.builtin.copy:
     src: desktop/iamroot_cozette.png
     dest: "/usr/share/backgrounds/infijar/iamroot_cozette.png"
-    mode: '0644'
+    mode: "0644"
     owner: root
     group: root
-  become: yes
+  become: true
