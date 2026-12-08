@@ -4,7 +4,6 @@
     name:
       - libssl-dev
       - zlib1g-dev
-      - yasm
       - libgmp-dev
       - libpcap-dev
       - libbz2-dev
