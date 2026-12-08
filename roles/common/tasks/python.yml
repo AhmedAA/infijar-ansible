@@ -106,8 +106,13 @@
   changed_when: false
 
 - name: Install pipx via primary Python
+  # pipx 1.19.3 (2026-12-06) introduced a POSIX trust check
+  # (write_shared_pth/changeable_by_others) that aborts venv creation in
+  # this container build with "cannot write the shared pip path". Pinned to
+  # 1.19.2, the last release without the check; revisit when upstream
+  # clarifies the trigger or ships a fix.
   ansible.builtin.command:
-    cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install pipx"
+    cmd: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pip install pipx==1.19.2"
   args:
     creates: "{{ pyenv_root }}/versions/{{ pyenv_python_versions[0] }}/bin/pipx"
   become: true
