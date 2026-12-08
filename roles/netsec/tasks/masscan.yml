@@ -1,0 +1,19 @@
+---
+# Per-tool task file for masscan.
+
+- name: masscan | Install masscan
+  ansible.builtin.apt:
+    name: masscan
+    state: present
+    install_recommends: false
+  become: true
+
+- name: masscan | Create masscan history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/masscan.history"
+    content: |
+      masscan -v -p 1-65535 --rate=10000 -e "$INTERFACE" 192.168.56.0/24
+      masscan -v -p 1-65535,U:1-65535 --rate=10000 -e "$INTERFACE" 192.168.56.0/24
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

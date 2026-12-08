@@ -1,0 +1,18 @@
+---
+# Per-tool task file for iptables.
+
+- name: iptables | Install iptables
+  ansible.builtin.apt:
+    name: iptables
+    state: present
+    install_recommends: false
+  become: true
+
+- name: iptables | Create iptables history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/iptables.history"
+    content: |
+      iptables -L
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

@@ -1,0 +1,9 @@
+---
+# Per-tool task file for xtightvncviewer.
+
+- name: xtightvncviewer | Install xtightvncviewer
+  ansible.builtin.apt:
+    name: xtightvncviewer
+    state: present
+    install_recommends: false
+  become: true

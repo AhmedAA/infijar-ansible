@@ -1,0 +1,9 @@
+---
+# Per-tool task file for mariadb_client.
+
+- name: mariadb_client | Install mariadb-client
+  ansible.builtin.apt:
+    name: mariadb-client
+    state: present
+    install_recommends: false
+  become: true

@@ -1,0 +1,18 @@
+---
+# Per-tool task file for tcpdump.
+
+- name: tcpdump | Install tcpdump
+  ansible.builtin.apt:
+    name: tcpdump
+    state: present
+    install_recommends: false
+  become: true
+
+- name: tcpdump | Create tcpdump history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/tcpdump.history"
+    content: |
+      tcpdump -i eth0 -w capture.pcap
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

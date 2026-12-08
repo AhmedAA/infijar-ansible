@@ -1,65 +1,95 @@
 ---
-- name: Install AppSec tools through apt
+# Full-role path runs when selected_tools is empty or undefined. Naming tools
+# in selected_tools (e.g. ["dirb"]) runs only those per-tool task files, which
+# is how the runtime install playbook selects tools.
+
+# role_selected_tools is the playbook's filtered channel var (install_tools.yml
+# passes only this role's names). Standalone and build runs fall back to selected_tools.
+- name: Resolve effective appsec tool selection
+  ansible.builtin.set_fact:
+    appsec_effective_selected_tools: "{{ role_selected_tools | default(selected_tools | default([])) }}"
+
+# Runtime selections start from a container whose apt lists were purged, so
+# the cache is refreshed once here. The full-role path skips it; the build's
+# base packages already refresh the cache.
+- name: Refresh apt cache for selected appsec tools (never reports changed)
   ansible.builtin.apt:
-    name: "{{ appsec_apt_packages }}"
-    state: present
-    install_recommends: false
+    update_cache: true
+  changed_when: false
+  when: appsec_effective_selected_tools | length > 0
   become: true
 
-- name: Create AppSec history drop-ins
-  ansible.builtin.copy:
-    dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
-    content: "{{ item.content }}"
-    mode: "0644"
-    owner: "{{ target_user }}"
-    group: "{{ target_user }}"
-  loop:
-    - filename: dirb
-      content: |
-        dirb "http://$TARGET" /usr/share/seclists/Discovery/Web-Content/big.txt
+- name: Include dirb per-tool tasks
+  ansible.builtin.include_tasks: dirb.yml
+  when: appsec_effective_selected_tools | length == 0 or 'dirb' in appsec_effective_selected_tools
 
-    - filename: prips
-      content: |
-        prips 192.168.56.0/24|hakrevdns -d|httpx -probe -tech-detect -status-code -fr
-        prips 192.168.0.0 192.168.0.255
-        prips -i4 192.168.0.10 192.168.0.250
-        prips 173.0.84.0/24 | hakrevdns
+- name: Include prips per-tool tasks
+  ansible.builtin.include_tasks: prips.yml
+  when: appsec_effective_selected_tools | length == 0 or 'prips' in appsec_effective_selected_tools
 
 - name: Install whatweb
   ansible.builtin.include_tasks: whatweb.yml
+  when: appsec_effective_selected_tools | length == 0 or 'whatweb' in appsec_effective_selected_tools
 
 - name: Install wfuzz
   ansible.builtin.include_tasks: wfuzz.yml
+  when: appsec_effective_selected_tools | length == 0 or 'wfuzz' in appsec_effective_selected_tools
 
 - name: Install gobuster
   ansible.builtin.include_tasks: gobuster.yml
+  when: appsec_effective_selected_tools | length == 0 or 'gobuster' in appsec_effective_selected_tools
 
 - name: Install feroxbuster
   ansible.builtin.include_tasks: feroxbuster.yml
+  when: appsec_effective_selected_tools | length == 0 or 'feroxbuster' in appsec_effective_selected_tools
 
 - name: Install kiterunner
   ansible.builtin.include_tasks: kiterunner.yml
+  when: appsec_effective_selected_tools | length == 0 or 'kiterunner' in appsec_effective_selected_tools
 
 - name: Install sqlmap
   ansible.builtin.include_tasks: sqlmap.yml
+  when: appsec_effective_selected_tools | length == 0 or 'sqlmap' in appsec_effective_selected_tools
 
 - name: Install nosqlmap
   ansible.builtin.include_tasks: nosqlmap.yml
+  when: appsec_effective_selected_tools | length == 0 or 'nosqlmap' in appsec_effective_selected_tools
 
 - name: Install testssl
   ansible.builtin.include_tasks: testssl.yml
+  when: appsec_effective_selected_tools | length == 0 or 'testssl' in appsec_effective_selected_tools
 
 - name: Install wafw00f
   ansible.builtin.include_tasks: wafwoof.yml
+  when: appsec_effective_selected_tools | length == 0 or 'wafwoof' in appsec_effective_selected_tools
 
 - name: Install jwt_tool
   ansible.builtin.include_tasks: jwt_tool.yml
+  when: appsec_effective_selected_tools | length == 0 or 'jwt_tool' in appsec_effective_selected_tools
 
 - name: Install nuclei
   ansible.builtin.include_tasks: nuclei.yml
+  when: appsec_effective_selected_tools | length == 0 or 'nuclei' in appsec_effective_selected_tools
 
 - name: Install Burp Suite
   ansible.builtin.include_tasks: burpsuite.yml
+  when: appsec_effective_selected_tools | length == 0 or 'burpsuite' in appsec_effective_selected_tools
 
 - name: Install Caido
   ansible.builtin.include_tasks: caido.yml
+  when: appsec_effective_selected_tools | length == 0 or 'caido' in appsec_effective_selected_tools
+
+- name: Fail on unknown selected tools
+  ansible.builtin.fail:
+    msg: >-
+      Unknown tool(s) in selected_tools: {{ appsec_effective_selected_tools | difference([
+        'dirb', 'prips', 'whatweb', 'wfuzz', 'gobuster', 'feroxbuster', 'kiterunner', 'sqlmap', 'nosqlmap',
+        'testssl', 'wafwoof', 'jwt_tool', 'nuclei', 'burpsuite', 'caido'
+      ]) | join(', ') }}.
+      The appsec role currently provides per-tool tasks for: dirb, prips, whatweb, wfuzz, gobuster,
+      feroxbuster, kiterunner, sqlmap, nosqlmap, testssl, wafwoof, jwt_tool, nuclei, burpsuite, caido.
+  when: >-
+    appsec_effective_selected_tools | difference([
+        'dirb', 'prips', 'whatweb', 'wfuzz', 'gobuster', 'feroxbuster', 'kiterunner', 'sqlmap', 'nosqlmap',
+        'testssl', 'wafwoof', 'jwt_tool', 'nuclei', 'burpsuite', 'caido'
+    ]) | length > 0

@@ -1,0 +1,18 @@
+---
+# Per-tool task file for hping3.
+
+- name: hping3 | Install hping3
+  ansible.builtin.apt:
+    name: hping3
+    state: present
+    install_recommends: false
+  become: true
+
+- name: hping3 | Create hping3 history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/hping3.history"
+    content: |
+      hping3 $TARGET
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

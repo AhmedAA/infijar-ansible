@@ -3,25 +3,6 @@
 # runs only those tools' per-tool task files; when empty or undefined the full
 # role runs unchanged. Overridable as an extra var at runtime.
 selected_tools: []
-# nmap has a dedicated per-tool task file (tasks/nmap.yml) and is installed by
-# that file, not by the batch below.
-netsec_apt_packages:
-  - wireshark
-  - tshark
-  - hping3
-  - masscan
-  - netdiscover
-  - tcpdump
-  - iptables
-  - traceroute
-  - dns2tcp
-  - freerdp3-x11
-  - rdesktop
-  - xtightvncviewer
-  - hydra
-  - mariadb-client
-  - redis-tools
-  - mitmproxy
 
 # Mirrors roles/common/defaults/main.yml; keep in sync.
 target_user: "root"

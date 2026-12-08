@@ -3,117 +3,112 @@
 # in selected_tools (e.g. ["nmap"]) runs only those per-tool task files, which
 # is how the runtime install playbook selects tools.
 
+# role_selected_tools is the playbook's filtered channel var (install_tools.yml
+# passes only this role's names). Standalone and build runs fall back to selected_tools.
+- name: Resolve effective netsec tool selection
+  ansible.builtin.set_fact:
+    netsec_effective_selected_tools: "{{ role_selected_tools | default(selected_tools | default([])) }}"
+
+# Runtime selections start from a container whose apt lists were purged, so
+# the cache is refreshed once here. The full-role path skips it; the build's
+# base packages already refresh the cache.
+- name: Refresh apt cache for selected netsec tools (never reports changed)
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+  when: netsec_effective_selected_tools | length > 0
+  become: true
+
 - name: Include nmap per-tool tasks
   ansible.builtin.include_tasks: nmap.yml
-  when: selected_tools | default([]) | length == 0 or 'nmap' in selected_tools
+  when: netsec_effective_selected_tools | length == 0 or 'nmap' in netsec_effective_selected_tools
 
-- name: Run full netsec role
-  when: selected_tools | default([]) | length == 0
-  block:
-    # Wireshark asks if non-root users should be able to capture packets.
-    # We pre-answer 'yes' to prevent the build from hanging.
-    - name: Pre-configure Wireshark (debconf)
-      ansible.builtin.debconf:
-        name: wireshark-common
-        question: wireshark-common/install-setuid
-        vtype: boolean
-        value: "true"
-      become: true
+- name: Include wireshark per-tool tasks
+  ansible.builtin.include_tasks: wireshark.yml
+  when: netsec_effective_selected_tools | length == 0 or 'wireshark' in netsec_effective_selected_tools
 
-    - name: Install Network Security tools (APT)
-      ansible.builtin.apt:
-        name: "{{ netsec_apt_packages }}"
-        state: present
-        install_recommends: false
-      become: true
+- name: Include tshark per-tool tasks
+  ansible.builtin.include_tasks: tshark.yml
+  when: netsec_effective_selected_tools | length == 0 or 'tshark' in netsec_effective_selected_tools
 
-    - name: Create Wireshark .desktop entry
-      ansible.builtin.copy:
-        dest: "/usr/share/applications/wireshark.desktop"
-        mode: "0644"
-        owner: root
-        group: root
-        content: |
-          [Desktop Entry]
-          Name=Wireshark
-          Comment=Network packet analyser
-          Exec=/usr/bin/wireshark
-          Icon=/usr/share/icons/Papirus/16x16/apps/wireshark.svg
-          Terminal=false
-          Type=Application
-          StartupNotify=true
-          Categories=Infijar;NetSec;
-          MimeType=text/plain;
+- name: Include hping3 per-tool tasks
+  ansible.builtin.include_tasks: hping3.yml
+  when: netsec_effective_selected_tools | length == 0 or 'hping3' in netsec_effective_selected_tools
 
-    - name: Create Netsec history drop-ins
-      ansible.builtin.copy:
-        dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
-        content: "{{ item.content }}"
-        mode: "0644"
-        owner: "{{ target_user }}"
-        group: "{{ target_user }}"
-      loop:
-        - filename: tshark
-          content: |
-            tshark -i eth0 -w capture.pcap
-            tshark -r capture.pcap
-            tshark -F pcap -r capture.pcapng -w capture.pcap
+- name: Include masscan per-tool tasks
+  ansible.builtin.include_tasks: masscan.yml
+  when: netsec_effective_selected_tools | length == 0 or 'masscan' in netsec_effective_selected_tools
 
-        - filename: hping3
-          content: |
-            hping3 $TARGET
+- name: Include netdiscover per-tool tasks
+  ansible.builtin.include_tasks: netdiscover.yml
+  when: netsec_effective_selected_tools | length == 0 or 'netdiscover' in netsec_effective_selected_tools
 
-        - filename: masscan
-          content: |
-            masscan -v -p 1-65535 --rate=10000 -e "$INTERFACE" 192.168.56.0/24
-            masscan -v -p 1-65535,U:1-65535 --rate=10000 -e "$INTERFACE" 192.168.56.0/24
+- name: Include tcpdump per-tool tasks
+  ansible.builtin.include_tasks: tcpdump.yml
+  when: netsec_effective_selected_tools | length == 0 or 'tcpdump' in netsec_effective_selected_tools
 
-        - filename: netdiscover
-          content: |
-            netdiscover -p
-            netdiscover -i "$INTERFACE" -r 192.168.1.0/24
+- name: Include iptables per-tool tasks
+  ansible.builtin.include_tasks: iptables.yml
+  when: netsec_effective_selected_tools | length == 0 or 'iptables' in netsec_effective_selected_tools
 
-        - filename: tcpdump
-          content: |
-            tcpdump -i eth0 -w capture.pcap
+- name: Include traceroute per-tool tasks
+  ansible.builtin.include_tasks: traceroute.yml
+  when: netsec_effective_selected_tools | length == 0 or 'traceroute' in netsec_effective_selected_tools
 
-        - filename: iptables
-          content: |
-            iptables -L
+- name: Include dns2tcp per-tool tasks
+  ansible.builtin.include_tasks: dns2tcp.yml
+  when: netsec_effective_selected_tools | length == 0 or 'dns2tcp' in netsec_effective_selected_tools
 
-        - filename: traceroute
-          content: |
-            traceroute $TARGET
+- name: Include freerdp per-tool tasks
+  ansible.builtin.include_tasks: freerdp.yml
+  when: netsec_effective_selected_tools | length == 0 or 'freerdp' in netsec_effective_selected_tools
 
-        - filename: rdesktop
-          content: |
-            rdesktop -u USER -p PASSWORD -d DOMAIN
+- name: Include rdesktop per-tool tasks
+  ansible.builtin.include_tasks: rdesktop.yml
+  when: netsec_effective_selected_tools | length == 0 or 'rdesktop' in netsec_effective_selected_tools
 
-        - filename: hydra
-          content: |
-            hydra -l USER -P passwords.txt -s PORT -f $TARGET http-get /admin
+- name: Include xtightvncviewer per-tool tasks
+  ansible.builtin.include_tasks: xtightvncviewer.yml
+  when: netsec_effective_selected_tools | length == 0 or 'xtightvncviewer' in netsec_effective_selected_tools
 
-        - filename: xfreerdp
-          content: |
-            xfreerdp3 /d:"DOMAIN" /u:"USER" /pth:"NT_HASH" /v:"$TARGET" /cert-ignore /dynamic-resolution
-            xfreerdp3 /d:"DOMAIN" /u:"USER" /pth:"NT_HASH" /v:"$TARGET" /cert-ignore /drive:"SHARENAME,LOCALPATH" /dynamic-resolution
-            xfreerdp3 /d:"DOMAIN" /u:"USER" /p:"PASSWORD" /v:"$TARGET" /cert-ignore /dynamic-resolution
-            xfreerdp3 /d:"DOMAIN" /u:"USER" /p:"PASSWORD" /v:"$TARGET" /cert-ignore /drive:"SHARENAME,LOCALPATH" /dynamic-resolution
+- name: Include hydra per-tool tasks
+  ansible.builtin.include_tasks: hydra.yml
+  when: netsec_effective_selected_tools | length == 0 or 'hydra' in netsec_effective_selected_tools
 
-        - filename: mitmproxy
-          content: |
-            mitmproxy
-            mitmproxy --listen-host "HOST" --listen-port "PORT"
+- name: Include mariadb_client per-tool tasks
+  ansible.builtin.include_tasks: mariadb_client.yml
+  when: netsec_effective_selected_tools | length == 0 or 'mariadb_client' in netsec_effective_selected_tools
 
-    - name: Include Chisel setup
-      ansible.builtin.include_tasks: chisel.yml
+- name: Include redis_tools per-tool tasks
+  ansible.builtin.include_tasks: redis_tools.yml
+  when: netsec_effective_selected_tools | length == 0 or 'redis_tools' in netsec_effective_selected_tools
 
-    - name: Include proxychains setup
-      ansible.builtin.include_tasks: proxychains.yml
+- name: Include mitmproxy per-tool tasks
+  ansible.builtin.include_tasks: mitmproxy.yml
+  when: netsec_effective_selected_tools | length == 0 or 'mitmproxy' in netsec_effective_selected_tools
+
+- name: Include Chisel setup
+  ansible.builtin.include_tasks: chisel.yml
+  when: netsec_effective_selected_tools | length == 0 or 'chisel' in netsec_effective_selected_tools
+
+- name: Include proxychains setup
+  ansible.builtin.include_tasks: proxychains.yml
+  when: netsec_effective_selected_tools | length == 0 or 'proxychains' in netsec_effective_selected_tools
 
 - name: Fail on unknown selected tools
   ansible.builtin.fail:
     msg: >-
-      Unknown tool(s) in selected_tools: {{ selected_tools | difference(['nmap']) | join(', ') }}.
-      The netsec role currently provides per-tool tasks for: nmap.
-  when: selected_tools | default([]) | difference(['nmap']) | length > 0
+      Unknown tool(s) in selected_tools: {{ netsec_effective_selected_tools | difference([
+        'nmap', 'wireshark', 'tshark', 'hping3', 'masscan', 'netdiscover', 'tcpdump', 'iptables',
+        'traceroute', 'dns2tcp', 'freerdp', 'rdesktop', 'xtightvncviewer', 'hydra', 'mariadb_client',
+        'redis_tools', 'mitmproxy', 'chisel', 'proxychains'
+      ]) | join(', ') }}.
+      The netsec role currently provides per-tool tasks for: nmap, wireshark, tshark, hping3, masscan,
+      netdiscover, tcpdump, iptables, traceroute, dns2tcp, freerdp, rdesktop, xtightvncviewer, hydra,
+      mariadb_client, redis_tools, mitmproxy, chisel, proxychains.
+  when: >-
+    netsec_effective_selected_tools | difference([
+        'nmap', 'wireshark', 'tshark', 'hping3', 'masscan', 'netdiscover', 'tcpdump', 'iptables',
+        'traceroute', 'dns2tcp', 'freerdp', 'rdesktop', 'xtightvncviewer', 'hydra', 'mariadb_client',
+        'redis_tools', 'mitmproxy', 'chisel', 'proxychains'
+    ]) | length > 0

@@ -1,0 +1,9 @@
+---
+# Per-tool task file for redis_tools.
+
+- name: redis_tools | Install redis-tools
+  ansible.builtin.apt:
+    name: redis-tools
+    state: present
+    install_recommends: false
+  become: true

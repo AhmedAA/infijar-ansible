@@ -1,0 +1,18 @@
+---
+# Per-tool task file for rdesktop.
+
+- name: rdesktop | Install rdesktop
+  ansible.builtin.apt:
+    name: rdesktop
+    state: present
+    install_recommends: false
+  become: true
+
+- name: rdesktop | Create rdesktop history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/rdesktop.history"
+    content: |
+      rdesktop -u USER -p PASSWORD -d DOMAIN
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

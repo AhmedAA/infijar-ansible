@@ -1,8 +1,4 @@
 ---
-appsec_apt_packages:
-  - dirb
-  - prips
-
 # Mirrors roles/common/defaults/main.yml; keep in sync.
 target_user: "root"
 target_user_home: "/root"

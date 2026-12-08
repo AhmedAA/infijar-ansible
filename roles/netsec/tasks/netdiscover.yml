@@ -1,0 +1,19 @@
+---
+# Per-tool task file for netdiscover.
+
+- name: netdiscover | Install netdiscover
+  ansible.builtin.apt:
+    name: netdiscover
+    state: present
+    install_recommends: false
+  become: true
+
+- name: netdiscover | Create netdiscover history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/netdiscover.history"
+    content: |
+      netdiscover -p
+      netdiscover -i "$INTERFACE" -r 192.168.1.0/24
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

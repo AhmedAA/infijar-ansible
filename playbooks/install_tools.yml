@@ -17,9 +17,84 @@
   vars:
     selected_tools: []
     tool_versions: {}
-    # Per-tool support lives in the netsec role; keep this list in sync with
-    # its per-tool task files and its unknown-name guard.
-    known_tools: ["nmap"]
+    # Per-tool support lives in the netsec and appsec roles. netsec_tools,
+    # appsec_tools and known_tools must stay in sync with each other and with
+    # the roles' per-tool task files and unknown-name guards. known_tools is
+    # the union used by the pre_tasks check and is written as a literal list
+    # because infijar-install --list parses it without evaluating Jinja. Each
+    # role gets only its own names, so a tool from the other role never trips
+    # its guard.
+    netsec_tools:
+      - nmap
+      - wireshark
+      - tshark
+      - hping3
+      - masscan
+      - netdiscover
+      - tcpdump
+      - iptables
+      - traceroute
+      - dns2tcp
+      - freerdp
+      - rdesktop
+      - xtightvncviewer
+      - hydra
+      - mariadb_client
+      - redis_tools
+      - mitmproxy
+      - chisel
+      - proxychains
+    appsec_tools:
+      - dirb
+      - prips
+      - whatweb
+      - wfuzz
+      - gobuster
+      - feroxbuster
+      - kiterunner
+      - sqlmap
+      - nosqlmap
+      - testssl
+      - wafwoof
+      - jwt_tool
+      - nuclei
+      - burpsuite
+      - caido
+    known_tools:
+      - nmap
+      - wireshark
+      - tshark
+      - hping3
+      - masscan
+      - netdiscover
+      - tcpdump
+      - iptables
+      - traceroute
+      - dns2tcp
+      - freerdp
+      - rdesktop
+      - xtightvncviewer
+      - hydra
+      - mariadb_client
+      - redis_tools
+      - mitmproxy
+      - chisel
+      - proxychains
+      - dirb
+      - prips
+      - whatweb
+      - wfuzz
+      - gobuster
+      - feroxbuster
+      - kiterunner
+      - sqlmap
+      - nosqlmap
+      - testssl
+      - wafwoof
+      - jwt_tool
+      - nuclei
+      - burpsuite
+      - caido
     target_user: "{{ lookup('ansible.builtin.env', 'USER') | default('root', true) }}"
     target_user_home: "{{ ansible_env.HOME }}"
 
@@ -40,7 +115,16 @@
     - name: Install netsec tools
       ansible.builtin.include_role:
         name: infijar.offsec.netsec
-      when: selected_tools | length > 0
+      vars:
+        role_selected_tools: "{{ selected_tools | intersect(netsec_tools) }}"
+      when: selected_tools | intersect(netsec_tools) | length > 0
+
+    - name: Install appsec tools
+      ansible.builtin.include_role:
+        name: infijar.offsec.appsec
+      vars:
+        role_selected_tools: "{{ selected_tools | intersect(appsec_tools) }}"
+      when: selected_tools | intersect(appsec_tools) | length > 0
 
     # The same shared task the build playbook runs post_tasks, so build and
     # runtime end up with the same history layout. It reassembles the

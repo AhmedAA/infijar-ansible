@@ -1,0 +1,9 @@
+---
+# Per-tool task file for dns2tcp.
+
+- name: dns2tcp | Install dns2tcp
+  ansible.builtin.apt:
+    name: dns2tcp
+    state: present
+    install_recommends: false
+  become: true

@@ -1,0 +1,18 @@
+---
+# Per-tool task file for dirb.
+
+- name: dirb | Install dirb
+  ansible.builtin.apt:
+    name: dirb
+    state: present
+    install_recommends: false
+  become: true
+
+- name: dirb | Create dirb history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/dirb.history"
+    content: |
+      dirb "http://$TARGET" /usr/share/seclists/Discovery/Web-Content/big.txt
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

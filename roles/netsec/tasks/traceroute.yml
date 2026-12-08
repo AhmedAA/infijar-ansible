@@ -1,0 +1,18 @@
+---
+# Per-tool task file for traceroute.
+
+- name: traceroute | Install traceroute
+  ansible.builtin.apt:
+    name: traceroute
+    state: present
+    install_recommends: false
+  become: true
+
+- name: traceroute | Create traceroute history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/traceroute.history"
+    content: |
+      traceroute $TARGET
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

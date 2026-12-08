@@ -1,0 +1,20 @@
+---
+# Per-tool task file for tshark.
+
+- name: tshark | Install tshark
+  ansible.builtin.apt:
+    name: tshark
+    state: present
+    install_recommends: false
+  become: true
+
+- name: tshark | Create tshark history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/tshark.history"
+    content: |
+      tshark -i eth0 -w capture.pcap
+      tshark -r capture.pcap
+      tshark -F pcap -r capture.pcapng -w capture.pcap
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

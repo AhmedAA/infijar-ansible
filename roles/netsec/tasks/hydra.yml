@@ -1,0 +1,18 @@
+---
+# Per-tool task file for hydra.
+
+- name: hydra | Install hydra
+  ansible.builtin.apt:
+    name: hydra
+    state: present
+    install_recommends: false
+  become: true
+
+- name: hydra | Create hydra history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/hydra.history"
+    content: |
+      hydra -l USER -P passwords.txt -s PORT -f $TARGET http-get /admin
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

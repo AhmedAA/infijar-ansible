@@ -1,0 +1,21 @@
+---
+# Per-tool task file for freerdp.
+
+- name: freerdp | Install freerdp3-x11
+  ansible.builtin.apt:
+    name: freerdp3-x11
+    state: present
+    install_recommends: false
+  become: true
+
+- name: freerdp | Create xfreerdp history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/xfreerdp.history"
+    content: |
+      xfreerdp3 /d:"DOMAIN" /u:"USER" /pth:"NT_HASH" /v:"$TARGET" /cert-ignore /dynamic-resolution
+      xfreerdp3 /d:"DOMAIN" /u:"USER" /pth:"NT_HASH" /v:"$TARGET" /cert-ignore /drive:"SHARENAME,LOCALPATH" /dynamic-resolution
+      xfreerdp3 /d:"DOMAIN" /u:"USER" /p:"PASSWORD" /v:"$TARGET" /cert-ignore /dynamic-resolution
+      xfreerdp3 /d:"DOMAIN" /u:"USER" /p:"PASSWORD" /v:"$TARGET" /cert-ignore /drive:"SHARENAME,LOCALPATH" /dynamic-resolution
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
