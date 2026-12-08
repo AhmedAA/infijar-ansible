@@ -13,6 +13,12 @@
     headers:
       Accept: "application/vnd.github.v3+json"
   register: font_release_data
+  # GitHub API calls can fail on transient network blips inside
+  # builds (connection refused, DNS hiccups); retry a few times
+  # before giving up so a one-off does not kill the whole build.
+  retries: 5
+  delay: 10
+  until: font_release_data.status == 200
 
 - name: Find FantasqueSansMono.zip URL from release assets
   ansible.builtin.set_fact:
