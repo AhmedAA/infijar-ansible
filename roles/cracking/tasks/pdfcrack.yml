@@ -1,0 +1,18 @@
+---
+# Per-tool task file for pdfcrack.
+
+- name: pdfcrack | Install pdfcrack
+  ansible.builtin.apt:
+    name: pdfcrack
+    state: present
+    install_recommends: false
+  become: true
+
+- name: pdfcrack | Create pdfcrack history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/pdfcrack.history"
+    content: |
+      pdfcrack -f file.pdf
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

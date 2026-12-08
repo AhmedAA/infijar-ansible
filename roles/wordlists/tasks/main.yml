@@ -1,53 +1,70 @@
 ---
-- name: Install wordlist tools through apt
+# Full-role path runs when selected_tools is empty or undefined. Naming tools
+# in selected_tools runs only those per-tool task files, which is how the
+# runtime install playbook selects tools.
+
+# role_selected_tools is the playbook's filtered channel var (install_tools.yml
+# passes only this role's names). Standalone and build runs fall back to selected_tools.
+- name: Resolve effective wordlists tool selection
+  ansible.builtin.set_fact:
+    wordlists_effective_selected_tools: "{{ role_selected_tools | default(selected_tools | default([])) }}"
+
+# Runtime selections start from a container whose apt lists were purged, so
+# the cache is refreshed once here. The full-role path skips it; the build's
+# base packages already refresh the cache.
+- name: Refresh apt cache for selected wordlists tools (never reports changed)
   ansible.builtin.apt:
-    name: "{{ wordlist_apt_packages }}"
-    state: present
-    install_recommends: false
+    update_cache: true
+  changed_when: false
+  when: wordlists_effective_selected_tools | length > 0
   become: true
 
-- name: Create wordlist history drop-ins
-  ansible.builtin.copy:
-    dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
-    content: "{{ item.content }}"
-    mode: "0644"
-    owner: "{{ target_user }}"
-    group: "{{ target_user }}"
-  loop:
-    - filename: cupp
-      content: |
-        cupp -i
+- name: Include cupp per-tool tasks
+  ansible.builtin.include_tasks: cupp.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'cupp' in wordlists_effective_selected_tools
 
-    - filename: crunch
-      content: |
-        crunch 4 7 abcdefghijklmnopqrstuvwxyz1234567890 -o wordlist.txt
+- name: Include crunch per-tool tasks
+  ansible.builtin.include_tasks: crunch.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'crunch' in wordlists_effective_selected_tools
 
-- name: Create wordlist directories
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: directory
-    mode: "0755"
-    owner: root
-    group: root
-  loop:
-    - /opt/rules
-    - /opt/lists
-  become: true
+- name: Include wordlist_dirs per-tool tasks
+  ansible.builtin.include_tasks: wordlist_dirs.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'wordlist_dirs' in wordlists_effective_selected_tools
 
-- name: Install default creds cheat sheet
+- name: Include default_creds per-tool tasks
   ansible.builtin.include_tasks: default_creds.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'default_creds' in wordlists_effective_selected_tools
 
-- name: Install cewler
+- name: Include cewler per-tool tasks
   ansible.builtin.include_tasks: cewler.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'cewler' in wordlists_effective_selected_tools
 
-- name: Install cewl
+- name: Include cewl per-tool tasks
   ansible.builtin.include_tasks: cewl.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'cewl' in wordlists_effective_selected_tools
 
-- name: Install seclists
+- name: Include seclists per-tool tasks
   ansible.builtin.include_tasks: seclists.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'seclists' in wordlists_effective_selected_tools
 
-- name: Install OneListForAll
+- name: Include onelistforall per-tool tasks
   ansible.builtin.include_tasks: onelistforall.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'onelistforall' in wordlists_effective_selected_tools
 
-- name: Install hashcat rules
+- name: Include hashcat_rules per-tool tasks
   ansible.builtin.include_tasks: hashcat_rules.yml
+  when: wordlists_effective_selected_tools | length == 0 or 'hashcat_rules' in wordlists_effective_selected_tools
+
+- name: Resolve unknown wordlists tools
+  ansible.builtin.set_fact:
+    wordlists_unknown_tools: "{{ wordlists_effective_selected_tools | difference(wordlists_known_tools) }}"
+
+- name: Fail on unknown selected tools
+  ansible.builtin.fail:
+    msg: >-
+      Unknown tool(s) in selected_tools: {{ wordlists_unknown_tools | join(', ') }}.
+      The wordlists role currently provides per-tool tasks for:
+      cupp, crunch, wordlist_dirs, default_creds, cewler, cewl,
+      seclists, onelistforall, hashcat_rules.
+  when:
+    - wordlists_unknown_tools | length > 0

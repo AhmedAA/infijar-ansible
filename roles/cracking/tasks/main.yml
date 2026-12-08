@@ -1,49 +1,60 @@
 ---
-- name: Install cracking tools through apt
+# Full-role path runs when selected_tools is empty or undefined. Naming tools
+# in selected_tools runs only those per-tool task files, which is how the
+# runtime install playbook selects tools.
+
+# role_selected_tools is the playbook's filtered channel var (install_tools.yml
+# passes only this role's names). Standalone and build runs fall back to selected_tools.
+- name: Resolve effective cracking tool selection
+  ansible.builtin.set_fact:
+    cracking_effective_selected_tools: "{{ role_selected_tools | default(selected_tools | default([])) }}"
+
+# Runtime selections start from a container whose apt lists were purged, so
+# the cache is refreshed once here. The full-role path skips it; the build's
+# base packages already refresh the cache.
+- name: Refresh apt cache for selected cracking tools (never reports changed)
   ansible.builtin.apt:
-    name: "{{ cracking_apt_packages }}"
-    state: present
-    install_recommends: false
+    update_cache: true
+  changed_when: false
+  when: cracking_effective_selected_tools | length > 0
   become: true
 
-- name: Create cracking history drop-ins
-  ansible.builtin.copy:
-    dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
-    content: "{{ item.content }}"
-    mode: "0644"
-    owner: "{{ target_user }}"
-    group: "{{ target_user }}"
-  loop:
-    - filename: hashcat
-      content: |
-        hashcat --hash-type 1000 --potfile-path "$DOMAIN".ntds.cracked "$DOMAIN".ntds --show --username                                                        │
-        hashcat --hash-type 16800 --attack-mode 0 dump_WPA-PMKID-PBKDF2.hashcat `fzf-wordlists`                                                                │
-        hashcat --hash-type 22000 --attack-mode 0 dump_WPA-PBKDF2-PMKID_EAPOL.hashcat `fzf-wordlists`                                                          │
-        hashcat --hash-type 0 --attack-mode 0 --username MD5_hashes.txt `fzf-wordlists`                                                                        │
-        hashcat --hash-type 2100 --attack-mode 0 '$DCC2$10240#user#bb38628253e7681553b72e7da3adf305' `fzf-wordlists`                                           │
-        hashcat --hash-type 1000 --attack-mode 0 --username "$DOMAIN".ntds `fzf-wordlists`                                                                     │
-        hashcat --hash-type 13100 --attack-mode 0 Kerberoastables.txt `fzf-wordlists`                                                                          │
-        hashcat --hash-type 18200 --attack-mode 0 ASREProastables.txt `fzf-wordlists`                                                                          │
-        hcat '$DCC2$10240#user#bb38628253e7681553b72e7da3adf305'                                                                                               │
-        hcat Kerberoastables.txt
+- name: Include hashcat per-tool tasks
+  ansible.builtin.include_tasks: hashcat.yml
+  when: cracking_effective_selected_tools | length == 0 or 'hashcat' in cracking_effective_selected_tools
 
-    - filename: fcrackzip
-      content: |
-        fcrackzip -u -v -D -p `fzf-wordlists` file.zip
+- name: Include fcrackzip per-tool tasks
+  ansible.builtin.include_tasks: fcrackzip.yml
+  when: cracking_effective_selected_tools | length == 0 or 'fcrackzip' in cracking_effective_selected_tools
 
-    - filename: pdfcrack
-      content: |
-        pdfcrack -f file.pdf
+- name: Include pdfcrack per-tool tasks
+  ansible.builtin.include_tasks: pdfcrack.yml
+  when: cracking_effective_selected_tools | length == 0 or 'pdfcrack' in cracking_effective_selected_tools
 
-    - filename: bruteforce-luks
-      content: |
-        bruteforce-luks -t 4 -l 5 -m 5 /dev/sdb1
+- name: Include bruteforce_luks per-tool tasks
+  ansible.builtin.include_tasks: bruteforce_luks.yml
+  when: cracking_effective_selected_tools | length == 0 or 'bruteforce_luks' in cracking_effective_selected_tools
 
-- name: Install John the Ripper
+- name: Include john per-tool tasks
   ansible.builtin.include_tasks: john.yml
+  when: cracking_effective_selected_tools | length == 0 or 'john' in cracking_effective_selected_tools
 
-- name: Install Name That Hash
+- name: Include name_that_hash per-tool tasks
   ansible.builtin.include_tasks: name_that_hash.yml
+  when: cracking_effective_selected_tools | length == 0 or 'name_that_hash' in cracking_effective_selected_tools
 
-- name: Install haiti
+- name: Include haiti per-tool tasks
   ansible.builtin.include_tasks: haiti.yml
+  when: cracking_effective_selected_tools | length == 0 or 'haiti' in cracking_effective_selected_tools
+
+- name: Resolve unknown cracking tools
+  ansible.builtin.set_fact:
+    cracking_unknown_tools: "{{ cracking_effective_selected_tools | difference(cracking_known_tools) }}"
+
+- name: Fail on unknown selected tools
+  ansible.builtin.fail:
+    msg: >-
+      Unknown tool(s) in selected_tools: {{ cracking_unknown_tools | join(', ') }}.
+      The cracking role currently provides per-tool tasks for: hashcat, fcrackzip, pdfcrack, bruteforce_luks, john, name_that_hash, haiti.
+  when:
+    - cracking_unknown_tools | length > 0

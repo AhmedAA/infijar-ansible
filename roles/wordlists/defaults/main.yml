@@ -1,8 +1,16 @@
 ---
-wordlist_apt_packages:
-  - crunch
-  - cupp
 
+# Per-tool names this role provides; keep in sync with tasks/main.yml
+wordlists_known_tools:
+  - cupp
+  - crunch
+  - wordlist_dirs
+  - default_creds
+  - cewler
+  - cewl
+  - seclists
+  - onelistforall
+  - hashcat_rules
 # Mirrors roles/common/defaults/main.yml; keep in sync.
 target_user: "root"
 target_user_home: "/root"

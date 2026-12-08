@@ -1,0 +1,18 @@
+---
+# Per-tool task file for crunch.
+
+- name: crunch | Install crunch
+  ansible.builtin.apt:
+    name: crunch
+    state: present
+    install_recommends: false
+  become: true
+
+- name: crunch | Create crunch history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/crunch.history"
+    content: |
+      crunch 4 7 abcdefghijklmnopqrstuvwxyz1234567890 -o wordlist.txt
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

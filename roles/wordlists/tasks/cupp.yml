@@ -1,0 +1,18 @@
+---
+# Per-tool task file for cupp.
+
+- name: cupp | Install cupp
+  ansible.builtin.apt:
+    name: cupp
+    state: present
+    install_recommends: false
+  become: true
+
+- name: cupp | Create cupp history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/cupp.history"
+    content: |
+      cupp -i
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

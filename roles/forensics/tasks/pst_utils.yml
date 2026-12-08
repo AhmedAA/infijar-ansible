@@ -1,0 +1,9 @@
+---
+# Per-tool task file for pst_utils.
+
+- name: pst_utils | Install pst-utils
+  ansible.builtin.apt:
+    name: pst-utils
+    state: present
+    install_recommends: false
+  become: true

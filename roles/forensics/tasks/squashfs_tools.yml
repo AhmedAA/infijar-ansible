@@ -1,0 +1,9 @@
+---
+# Per-tool task file for squashfs_tools.
+
+- name: squashfs_tools | Install squashfs-tools
+  ansible.builtin.apt:
+    name: squashfs-tools
+    state: present
+    install_recommends: false
+  become: true

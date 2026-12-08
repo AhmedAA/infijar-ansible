@@ -1,13 +1,14 @@
 ---
-forensics_apt_packages:
-  - pst-utils
+
+# Per-tool names this role provides; keep in sync with tasks/main.yml
+forensics_known_tools:
+  - pst_utils
   - foremost
   - testdisk
   - fdisk
   - sleuthkit
-  - squashfs-tools
+  - squashfs_tools
   - binwalk
-
 # Mirrors roles/common/defaults/main.yml; keep in sync.
 target_user: "root"
 target_user_home: "/root"

@@ -1,0 +1,18 @@
+---
+# Per-tool task file for foremost.
+
+- name: foremost | Install foremost
+  ansible.builtin.apt:
+    name: foremost
+    state: present
+    install_recommends: false
+  become: true
+
+- name: foremost | Create foremost history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/foremost.history"
+    content: |
+      foremost -i image.png
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

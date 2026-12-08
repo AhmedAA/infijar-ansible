@@ -1,44 +1,60 @@
 ---
-- name: Install forensics tools from apt
+# Full-role path runs when selected_tools is empty or undefined. Naming tools
+# in selected_tools runs only those per-tool task files, which is how the
+# runtime install playbook selects tools.
+
+# role_selected_tools is the playbook's filtered channel var (install_tools.yml
+# passes only this role's names). Standalone and build runs fall back to selected_tools.
+- name: Resolve effective forensics tool selection
+  ansible.builtin.set_fact:
+    forensics_effective_selected_tools: "{{ role_selected_tools | default(selected_tools | default([])) }}"
+
+# Runtime selections start from a container whose apt lists were purged, so
+# the cache is refreshed once here. The full-role path skips it; the build's
+# base packages already refresh the cache.
+- name: Refresh apt cache for selected forensics tools (never reports changed)
   ansible.builtin.apt:
-    name: "{{ forensics_apt_packages }}"
-    state: present
-    install_recommends: false
+    update_cache: true
+  changed_when: false
+  when: forensics_effective_selected_tools | length > 0
   become: true
 
-- name: Create forensics history drop-ins
-  ansible.builtin.copy:
-    dest: "{{ target_user_home }}/.zsh_history.d/{{ item.filename }}.history"
-    content: "{{ item.content }}"
-    mode: "0644"
-    owner: "{{ target_user }}"
-    group: "{{ target_user }}"
-  loop:
-    - filename: foremost
-      content: |
-        foremost -i image.png
+- name: Include pst_utils per-tool tasks
+  ansible.builtin.include_tasks: pst_utils.yml
+  when: forensics_effective_selected_tools | length == 0 or 'pst_utils' in forensics_effective_selected_tools
 
-    - filename: testdisk
-      content: |
-        testdisk image.dd
+- name: Include foremost per-tool tasks
+  ansible.builtin.include_tasks: foremost.yml
+  when: forensics_effective_selected_tools | length == 0 or 'foremost' in forensics_effective_selected_tools
 
-    - filename: fdisk
-      content: |
-        fdisk image.dd
-        fdisk -l
+- name: Include testdisk per-tool tasks
+  ansible.builtin.include_tasks: testdisk.yml
+  when: forensics_effective_selected_tools | length == 0 or 'testdisk' in forensics_effective_selected_tools
 
-    - filename: binwalk
-      content: |
-        binwalk -e image.png
+- name: Include fdisk per-tool tasks
+  ansible.builtin.include_tasks: fdisk.yml
+  when: forensics_effective_selected_tools | length == 0 or 'fdisk' in forensics_effective_selected_tools
 
-- name: Create forensics aliases drop-ins
-  ansible.builtin.copy:
-    dest: "{{ target_user_home }}/.zsh_aliases.d/{{ item.filename }}.zsh"
-    content: "{{ item.content }}"
-    mode: "0644"
-    owner: "{{ target_user }}"
-    group: "{{ target_user }}"
-  loop:
-    - filename: binwalk
-      content: |-
-        alias binwalk='binwalk --run-as=root'
+- name: Include sleuthkit per-tool tasks
+  ansible.builtin.include_tasks: sleuthkit.yml
+  when: forensics_effective_selected_tools | length == 0 or 'sleuthkit' in forensics_effective_selected_tools
+
+- name: Include squashfs_tools per-tool tasks
+  ansible.builtin.include_tasks: squashfs_tools.yml
+  when: forensics_effective_selected_tools | length == 0 or 'squashfs_tools' in forensics_effective_selected_tools
+
+- name: Include binwalk per-tool tasks
+  ansible.builtin.include_tasks: binwalk.yml
+  when: forensics_effective_selected_tools | length == 0 or 'binwalk' in forensics_effective_selected_tools
+
+- name: Resolve unknown forensics tools
+  ansible.builtin.set_fact:
+    forensics_unknown_tools: "{{ forensics_effective_selected_tools | difference(forensics_known_tools) }}"
+
+- name: Fail on unknown selected tools
+  ansible.builtin.fail:
+    msg: >-
+      Unknown tool(s) in selected_tools: {{ forensics_unknown_tools | join(', ') }}.
+      The forensics role currently provides per-tool tasks for: pst_utils, foremost, testdisk, fdisk, sleuthkit, squashfs_tools, binwalk.
+  when:
+    - forensics_unknown_tools | length > 0

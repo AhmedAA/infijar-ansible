@@ -1,0 +1,18 @@
+---
+# Per-tool task file for testdisk.
+
+- name: testdisk | Install testdisk
+  ansible.builtin.apt:
+    name: testdisk
+    state: present
+    install_recommends: false
+  become: true
+
+- name: testdisk | Create testdisk history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/testdisk.history"
+    content: |
+      testdisk image.dd
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

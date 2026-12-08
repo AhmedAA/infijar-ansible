@@ -1,0 +1,13 @@
+---
+# Shared directories for downloaded wordlists and rules.
+- name: Create wordlist directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+    owner: root
+    group: root
+  loop:
+    - /opt/rules
+    - /opt/lists
+  become: true

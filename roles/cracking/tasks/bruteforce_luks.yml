@@ -1,0 +1,18 @@
+---
+# Per-tool task file for bruteforce_luks.
+
+- name: bruteforce_luks | Install bruteforce-luks
+  ansible.builtin.apt:
+    name: bruteforce-luks
+    state: present
+    install_recommends: false
+  become: true
+
+- name: bruteforce_luks | Create bruteforce_luks history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/bruteforce_luks.history"
+    content: |
+      bruteforce-luks -t 4 -l 5 -m 5 /dev/sdb1
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

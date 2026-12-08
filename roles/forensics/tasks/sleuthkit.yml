@@ -1,0 +1,9 @@
+---
+# Per-tool task file for sleuthkit.
+
+- name: sleuthkit | Install sleuthkit
+  ansible.builtin.apt:
+    name: sleuthkit
+    state: present
+    install_recommends: false
+  become: true

@@ -1,10 +1,14 @@
 ---
-cracking_apt_packages:
+
+# Per-tool names this role provides; keep in sync with tasks/main.yml
+cracking_known_tools:
   - hashcat
   - fcrackzip
   - pdfcrack
-  - bruteforce-luks
-
+  - bruteforce_luks
+  - john
+  - name_that_hash
+  - haiti
 # Mirrors roles/common/defaults/main.yml; keep in sync.
 target_user: "root"
 target_user_home: "/root"

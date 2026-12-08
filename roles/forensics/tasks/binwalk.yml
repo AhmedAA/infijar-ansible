@@ -1,0 +1,27 @@
+---
+# Per-tool task file for binwalk.
+
+- name: binwalk | Install binwalk
+  ansible.builtin.apt:
+    name: binwalk
+    state: present
+    install_recommends: false
+  become: true
+
+- name: binwalk | Create binwalk history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/binwalk.history"
+    content: |
+      binwalk -e image.png
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: binwalk | Create binwalk aliases drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_aliases.d/binwalk.zsh"
+    content: |-
+      alias binwalk='binwalk --run-as=root'
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

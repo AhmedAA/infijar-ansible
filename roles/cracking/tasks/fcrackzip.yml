@@ -1,0 +1,18 @@
+---
+# Per-tool task file for fcrackzip.
+
+- name: fcrackzip | Install fcrackzip
+  ansible.builtin.apt:
+    name: fcrackzip
+    state: present
+    install_recommends: false
+  become: true
+
+- name: fcrackzip | Create fcrackzip history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/fcrackzip.history"
+    content: |
+      fcrackzip -u -v -D -p `fzf-wordlists` file.zip
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

@@ -1,0 +1,19 @@
+---
+# Per-tool task file for fdisk.
+
+- name: fdisk | Install fdisk
+  ansible.builtin.apt:
+    name: fdisk
+    state: present
+    install_recommends: false
+  become: true
+
+- name: fdisk | Create fdisk history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/fdisk.history"
+    content: |
+      fdisk image.dd
+      fdisk -l
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
