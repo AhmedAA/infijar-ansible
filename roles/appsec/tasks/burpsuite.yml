@@ -1,13 +1,43 @@
 ---
-- name: burpsuite | Detect latest Burp Suite version # noqa: command-instead-of-module - scrapes release page and parses output with grep/head/tr pipeline
-  ansible.builtin.shell:
-    cmd: curl -s "https://portswigger.net/burp/releases#community" | grep -P -o "\d{4}-\d-\d{1,2}" | head -1 | tr - .
-  register: burp_version_output
+# The version is resolved dynamically from PortSwigger's releases JSON API
+# (same endpoint Exegol uses), replacing the old HTML scrape that broke
+# whenever the releases page markup changed. The lookup is metadata only:
+# retries guard against transient network failures and it never reports
+# changed. The download then uses the resolved version with the same
+# /download URL format this role always used.
+- name: burpsuite | Detect latest Burp Suite version
+  ansible.builtin.uri:
+    url: https://portswigger.net/burp/releases/data?previousLastId=-1&lastId=-1&pageSize=10
+    method: GET
+    return_content: true
+    headers:
+      Accept: "application/json"
+  register: burp_release_data
   changed_when: false
+  retries: 5
+  delay: 10
+  until: burp_release_data.status == 200
 
 - name: burpsuite | Set Burp Version fact
   ansible.builtin.set_fact:
-    burp_version: "{{ burp_version_output.stdout }}"
+    # First stable-channel community JAR build in the result set is
+    # the current release (early-adopter releases are skipped).
+    burp_version: >-
+      {%- set burp_pick = namespace(v='') %}
+      {%- for result in burp_release_data.json.ResultSet.Results %}
+      {%- if 'Stable' in result.releaseChannels %}
+      {%- for build in result.builds %}
+      {%- if not burp_pick.v and build.BuildCategoryPlatformLabel == 'JAR'
+         and build.BuildCategoryId == 'community' %}
+      {%- set burp_pick.v = build.Version %}
+      {%- endif %}{%- endfor %}{%- endif %}{%- endfor %}{{ burp_pick.v }}
+
+- name: burpsuite | Fail when no stable community release was found
+  ansible.builtin.fail:
+    msg: >-
+      Could not resolve a stable community JAR version from the
+      PortSwigger releases API; refusing to guess a download URL.
+  when: burp_version | default('') | length == 0
 
 - name: burpsuite | Set Java Architecture path variable
   ansible.builtin.set_fact:
