@@ -9,12 +9,12 @@
 
 - name: Set architecture variable for asdf
   ansible.builtin.set_fact:
-    asdf_arch: "{{ 'amd64' if ansible_architecture == 'x86_64' else 'arm64' }}"
-  when: ansible_architecture in ['x86_64', 'aarch64']
+    asdf_arch: "{{ 'amd64' if ansible_facts['architecture'] == 'x86_64' else 'arm64' }}"
+  when: ansible_facts['architecture'] in ['x86_64', 'aarch64']
 
 - name: Fail if architecture is not supported
   ansible.builtin.fail:
-    msg: "Architecture {{ ansible_architecture }} is not supported for asdf installation."
+    msg: "Architecture {{ ansible_facts['architecture'] }} is not supported for asdf installation."
   when: asdf_arch is not defined
 
 - name: Get latest asdf release info
@@ -25,6 +25,7 @@
     headers:
       Accept: "application/vnd.github.v3+json"
   register: asdf_release_data
+  changed_when: false
   # GitHub API calls can fail on transient network blips inside
   # builds (connection refused, DNS hiccups); retry a few times
   # before giving up so a one-off does not kill the whole build.

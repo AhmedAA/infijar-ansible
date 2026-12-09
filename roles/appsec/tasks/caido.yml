@@ -24,17 +24,20 @@
     url: https://api.caido.io/releases/latest
     return_content: true
   register: caido_meta
+  # Metadata fetch, not a state change: never report changed so reruns
+  # of infijar-install stay quiet.
+  changed_when: false
 
 - name: caido | Parse download URLs from metadata
   ansible.builtin.set_fact:
     caido_deb_url: >-
       {{ caido_meta.json.links
-         | selectattr('link', 'search', 'linux-' + ansible_architecture + '\.deb$')
+         | selectattr('link', 'search', 'linux-' + ansible_facts['architecture'] + '\.deb$')
          | map(attribute='link')
          | first }}
     caido_cli_url: >-
       {{ caido_meta.json.links
-         | selectattr('link', 'search', 'caido-cli-.*-linux-' + ansible_architecture + '\.tar\.gz$')
+         | selectattr('link', 'search', 'caido-cli-.*-linux-' + ansible_facts['architecture'] + '\.tar\.gz$')
          | map(attribute='link')
          | first }}
 

@@ -13,6 +13,7 @@
   hosts: "{{ target_hosts | default('localhost') }}"
   connection: local
   become: true
+  gather_facts: true
 
   vars:
     selected_tools: []
@@ -147,7 +148,7 @@
       - hashcat_rules
 
     target_user: "{{ lookup('ansible.builtin.env', 'USER') | default('root', true) }}"
-    target_user_home: "{{ ansible_env.HOME }}"
+    target_user_home: "{{ ansible_facts['env']['HOME'] }}"
 
   pre_tasks:
     - name: Fail when no tool was selected

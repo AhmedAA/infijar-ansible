@@ -13,6 +13,7 @@
     headers:
       Accept: "application/vnd.github.v3+json"
   register: font_release_data
+  changed_when: false
   # GitHub API calls can fail on transient network blips inside
   # builds (connection refused, DNS hiccups); retry a few times
   # before giving up so a one-off does not kill the whole build.

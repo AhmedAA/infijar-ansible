@@ -11,7 +11,7 @@
 
 - name: burpsuite | Set Java Architecture path variable
   ansible.builtin.set_fact:
-    java_arch: "{{ 'amd64' if ansible_architecture == 'x86_64' else 'arm64' }}"
+    java_arch: "{{ 'amd64' if ansible_facts['architecture'] == 'x86_64' else 'arm64' }}"
 
 - name: burpsuite | Create base Burp directories
   ansible.builtin.file:

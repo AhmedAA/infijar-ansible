@@ -25,7 +25,7 @@
   args:
     creates: "{{ target_user_home }}/.cargo/bin/cargo-binstall"
   environment:
-    PATH: "{{ target_user_home }}/.cargo/bin:{{ ansible_env.PATH }}"
+    PATH: "{{ target_user_home }}/.cargo/bin:{{ ansible_facts['env']['PATH'] }}"
   become: true
   become_user: "{{ target_user }}"
 
