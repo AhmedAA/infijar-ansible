@@ -45,6 +45,17 @@ idempotent, and lint-clean. Tools come and go; the structure stays.
 Every tool lives in `roles/<role>/tasks/<tool>.yml` and follows the nmap
 reference (`roles/netsec/tasks/nmap.yml`):
 
+0. **Installation-source priority** (operator policy): (1) build from
+   upstream GitHub source - references: john.yml (clone+make), kiterunner.yml
+   (clone+go build+symlink), sqlmap.yml (clone+symlink), feroxbuster.yml
+   (release asset + noqa'd installer), caido.yml (get_url+unarchive);
+   (2) language package manager - references: cewler.yml/geowordlists.yml
+   (pipx), wfuzz.yml (pip from cloned tree), gobuster.yml/nuclei.yml
+   (asdf go install with shim guards); (3) distro apt as last resort -
+   reference nmap.yml; check scripts/check-apt-packages.sh first. Record the
+   chosen source in the task file header comment. The skill
+   `infijar-new-per-tool` encodes this fully.
+
 1. Task names prefixed `tool | Description` (lint `name[casing]` requires
    the capital after the prefix).
 2. apt installs are `state: present`, `install_recommends: false`, plain
