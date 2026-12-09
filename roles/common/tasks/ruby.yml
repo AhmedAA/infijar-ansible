@@ -20,7 +20,7 @@
 
 - name: Download RVM installer
   ansible.builtin.get_url:
-    url: https://get.rvm.io
+    url: https://raw.githubusercontent.com/rvm/rvm/master/binscripts/rvm-installer
     dest: /tmp/rvm.sh
     mode: "0755"
 
