@@ -28,7 +28,7 @@
       {%- if 'Stable' in result.releaseChannels %}
       {%- for build in result.builds %}
       {%- if not burp_pick.v and build.BuildCategoryPlatformLabel == 'JAR'
-         and build.BuildCategoryId == 'community' %}
+      and (build.BuildCategoryId == 'desktop' or build.BuildCategoryId == 'community') %}
       {%- set burp_pick.v = build.Version %}
       {%- endif %}{%- endfor %}{%- endif %}{%- endfor %}{{ burp_pick.v }}
 
@@ -70,7 +70,7 @@
 
     - name: burpsuite | Download Burp Suite Community JAR
       ansible.builtin.get_url:
-        url: "https://portswigger.net/burp/releases/download?product=community&version={{ burp_version }}&type=Jar"
+        url: "https://portswigger.net/burp/releases/download?product=desktop&version={{ burp_version }}&type=Jar"
         dest: /opt/tools/BurpSuiteCommunity/BurpSuiteCommunity.jar
         mode: "0644"
 
@@ -139,7 +139,12 @@
 
     - name: burpsuite | Download Burp Suite Professional JAR
       ansible.builtin.get_url:
-        url: "https://portswigger.net/burp/releases/download?product=pro&version={{ burp_version }}&type=Jar"
+        # The releases API exposes a single JAR build per release for the
+        # desktop editions: the same jar runs as Community or Pro depending
+        # on the activated license, so the Pro block downloads the same
+        # product=desktop jar as the Community block (product=pro redirects
+        # to the releases page; live-verified).
+        url: "https://portswigger.net/burp/releases/download?product=desktop&version={{ burp_version }}&type=Jar"
         dest: /opt/tools/BurpSuitePro/BurpSuitePro.jar
         mode: "0644"
 
