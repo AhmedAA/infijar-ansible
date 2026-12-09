@@ -14,6 +14,23 @@ PROTO="${VNC_PROTO:-vnc}"
 # Default Port: 5910 (VNC) or 6901 (HTTP)
 PORT="${VNC_PORT:-5910}"
 
+# --- One-time Burp CA trust for Firefox -------------------------------
+# The Firefox enterprise policy installs this CA file on startup. Fetching
+# it requires a temporary headless Burp, so it is done once per container
+# here (guarded by the marker file) instead of at image build time.
+TRUST_CA_MARKER="/opt/tools/firefox/.burp-ca-trusted"
+maybe_trust_burp_ca() {
+  command -v trust-ca-burp > /dev/null 2>&1 || return 0
+  [ -f "$TRUST_CA_MARKER" ] && return 0
+  if trust-ca-burp; then
+    touch "$TRUST_CA_MARKER"
+  else
+    echo "[!] Could not fetch the Burp CA; run trust-ca-burp manually." >&2
+  fi
+}
+maybe_trust_burp_ca
+# ----------------------------------------------------------------------
+
 # --- Helper: Find Available Display ---
 find_available_display() {
   # Logic: Scan existing X11 sockets to avoid collision
