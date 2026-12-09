@@ -1,0 +1,94 @@
+---
+# Firefox with the infijar addon set, managed bookmarks and proxy-CA
+# support. The enterprise policy (policies.json) is generated at build
+# time: the addon GUIDs are scraped from addons.mozilla.org by the stdlib
+# script (no pip dependencies), the same approach Exegol uses. The
+# installed addons are always the latest xpi; the pinned ones sit directly
+# in the navbar, the rest in the extensions menu.
+
+- name: firefox | Install Firefox ESR
+  ansible.builtin.apt:
+    name: firefox-esr
+    state: present
+    install_recommends: false
+  become: true
+
+- name: firefox | Ensure distribution directory exists
+  ansible.builtin.file:
+    path: /usr/lib/firefox-esr/distribution
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: firefox | Ensure tools directory for policy assets exists
+  ansible.builtin.file:
+    path: /opt/tools/firefox
+    state: directory
+    mode: "0755"
+  become: true
+
+- name: firefox | Generate enterprise policy with addon GUIDs
+  ansible.builtin.command:
+    cmd: >-
+      python3 {{ role_path }}/files/firefox/generate_firefox_policy.py
+      --template {{ role_path }}/files/firefox/policies.json.template
+      --output /usr/lib/firefox-esr/distribution/policies.json
+      --addon foxyproxy-standard --addon uaswitcher --addon cookie-editor
+      --addon wappalyzer --addon multi-account-containers
+      --addon multi-url-opener --addon caido-extension
+      --pin foxyproxy-standard --pin cookie-editor --pin wappalyzer
+  args:
+    creates: /usr/lib/firefox-esr/distribution/policies.json
+  become: true
+
+- name: firefox | Deploy the Burp CA trust helper
+  ansible.builtin.copy:
+    src: firefox/trust-ca-burp.sh
+    dest: /opt/tools/firefox/trust-ca-burp.sh
+    mode: "0755"
+  become: true
+
+- name: firefox | Symlink the Burp CA trust helper into PATH
+  ansible.builtin.file:
+    src: /opt/tools/firefox/trust-ca-burp.sh
+    dest: /opt/tools/bin/trust-ca-burp
+    state: link
+    force: true
+  become: true
+
+- name: firefox | Create the application menu entry
+  ansible.builtin.copy:
+    dest: /usr/share/applications/infijar-firefox.desktop
+    mode: "0644"
+    owner: root
+    group: root
+    content: |
+      [Desktop Entry]
+      Name=Firefox
+      Comment=Web browser with the infijar addon set
+      Exec=/usr/bin/firefox-esr %u
+      Icon=firefox-esr
+      Terminal=false
+      Type=Application
+      StartupNotify=true
+      Categories=Infijar;Network;
+      MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+  become: true
+
+- name: firefox | Apply the panel config with Firefox in the dock
+  ansible.builtin.copy:
+    src: desktop/xfce4-panel.xml
+    dest: "{{ target_user_home }}/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: "0644"
+  become: true
+
+- name: firefox | Create firefox history drop-in
+  ansible.builtin.copy:
+    dest: "{{ target_user_home }}/.zsh_history.d/firefox.history"
+    content: |
+      firefox &> /dev/null &
+    mode: "0644"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"

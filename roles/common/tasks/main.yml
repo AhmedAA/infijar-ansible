@@ -52,3 +52,7 @@
 - name: Include desktop setup
   ansible.builtin.include_tasks: desktop.yml
   when: desktop | bool
+
+- name: Include Firefox setup
+  ansible.builtin.include_tasks: firefox.yml
+  when: desktop | bool
