@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Generate the Firefox enterprise policy (policies.json) for infijar.
 
-Ported from Exegol's generate_policy.py (Wlayzz, Skilo, lap1nou) to pure
-stdlib so the collection needs no pip packages: the addon GUIDs are scraped
-from addons.mozilla.org at build time (GUIDs are the permanent ExtensionSettings
-keys; the install URLs use the slugs and always fetch the latest xpi).
+Pure-stdlib port of Exegol's generate_policy.py (Wlayzz, Skilo, lap1nou):
+the addon GUIDs are resolved at build time through the official
+addons.mozilla.org API v5 (GUIDs are the permanent ExtensionSettings keys;
+the install URLs use the slugs and always fetch the latest xpi). The API
+endpoint is used instead of Exegol's HTML scrape because AMO now serves
+a client-challenge page to non-browser clients, which contains no addon
+data.
 
 Usage:
   generate_firefox_policy.py --template policies.json.template \
@@ -15,35 +18,38 @@ Usage:
 """
 import argparse
 import json
-import re
 import sys
 import time
 import urllib.request
 
-GUID_REGEX = re.compile(r'"guid":"([^"]+)"')
+API_PATH = "/api/v5/addons/addon/{slug}/"
+USER_AGENT = "infijar-image-build/1.0 (https://github.com/AhmedAA/infijar-ansible)"
 
 
-def fetch_addon_page(base_url: str, slug: str, timeout: int, retries: int) -> str:
-    url = f"{base_url}/fr/firefox/addon/{slug}"
+def fetch_addon_data(base_url: str, slug: str, timeout: int, retries: int) -> dict:
+    url = base_url + API_PATH.format(slug=slug)
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     last_error = None
     for _ in range(retries):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as response:
-                return response.read().decode("utf-8", errors="replace")
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
         except OSError as error:  # network blips: retry; give up after retries
             last_error = error
             time.sleep(10)
     raise SystemExit(
-        f"could not fetch addon page for {slug} after {retries} attempts: {last_error}"
+        f"could not fetch addon data for {slug} after {retries} attempts: {last_error}"
     )
 
 
 def get_extension_id(base_url: str, slug: str, timeout: int, retries: int) -> str:
-    page = fetch_addon_page(base_url, slug, timeout, retries)
-    match = GUID_REGEX.search(page)
-    if not match:
-        raise SystemExit(f"could not find the extension guid for {slug}")
-    return match.group(1)
+    data = fetch_addon_data(base_url, slug, timeout, retries)
+    guid = data.get("guid")
+    if not guid:
+        raise SystemExit(f"the API response for {slug} contains no guid")
+    if data.get("type") != "extension":
+        raise SystemExit(f"{slug} is not an extension (type: {data.get('type')})")
+    return guid
 
 
 def main() -> int:
