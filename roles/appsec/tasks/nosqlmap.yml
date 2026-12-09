@@ -42,6 +42,8 @@
 - name: nosqlmap | Install specific certifi version
   ansible.builtin.command:
     cmd: "/opt/tools/NoSQLMap/venv/bin/pip install certifi==2018.10.15"
+  args:
+    creates: /opt/tools/NoSQLMap/venv/lib/python2.7/site-packages/certifi-2018.10.15-py2.7.egg
   become: true
 
 - name: nosqlmap | Create NoSQLMap aliases
