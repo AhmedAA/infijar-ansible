@@ -55,29 +55,33 @@
     - /opt/tools/bin
   become: true
 
-- name: burpsuite | Install Burp Suite Community
+# The releases API exposes a single JAR build per release for the desktop
+# editions: one jar, and the Community/Pro edition is chosen by the license
+# at first launch. There is one install path; the jar is stored as
+# /opt/tools/BurpSuite/BurpSuite.jar. burp_community stays the install gate.
+- name: burpsuite | Install Burp Suite
   become: true
   when: burp_community | bool
 
   block:
-    - name: burpsuite | Create Community Directory
+    - name: burpsuite | Create Burp Suite directory
       ansible.builtin.file:
-        path: /opt/tools/BurpSuiteCommunity
+        path: /opt/tools/BurpSuite
         state: directory
         mode: "0755"
         owner: "{{ target_user }}"
         group: "{{ target_user }}"
 
-    - name: burpsuite | Download Burp Suite Community JAR
+    - name: burpsuite | Download Burp Suite JAR
       ansible.builtin.get_url:
         url: "https://portswigger.net/burp/releases/download?product=desktop&version={{ burp_version }}&type=Jar"
-        dest: /opt/tools/BurpSuiteCommunity/BurpSuiteCommunity.jar
+        dest: /opt/tools/BurpSuite/BurpSuite.jar
         mode: "0644"
 
     - name: burpsuite | Deploy User Configs
       ansible.builtin.copy:
         src: burpsuite/UserConfig.json
-        dest: "{{ target_user_home }}/.BurpSuite/UserConfigCommunity.json"
+        dest: "{{ target_user_home }}/.BurpSuite/UserConfig.json"
         owner: "{{ target_user }}"
         group: "{{ target_user }}"
         mode: "0644"
@@ -86,24 +90,25 @@
     - name: burpsuite | Deploy Proxy Config
       ansible.builtin.copy:
         src: burpsuite/conf.json
-        dest: "/opt/tools/BurpSuiteCommunity/conf.json"
+        dest: "/opt/tools/BurpSuite/conf.json"
         mode: "0644"
       ignore_errors: true
 
     - name: burpsuite | Deploy project settings
       ansible.builtin.copy:
         src: burpsuite/ProjectConfig.json
-        dest: "/opt/tools/BurpSuiteCommunity/ProjectConfig.json"
+        dest: "/opt/tools/BurpSuite/ProjectConfig.json"
         mode: "0644"
       ignore_errors: true
 
-    - name: burpsuite | Create Burp Community Alias
+    - name: burpsuite | Create Burp Suite alias
       ansible.builtin.copy:
-        dest: "{{ target_user_home }}/.zsh_aliases.d/burp-community.zsh"
+        dest: "{{ target_user_home }}/.zsh_aliases.d/burpsuite.zsh"
         content: |
-          # Burp Suite Community
-          alias burpsuite='/usr/lib/jvm/java-21-openjdk-{{ java_arch }}/bin/java -jar -Xmx4g /opt/tools/BurpSuiteCommunity/BurpSuiteCommunity.jar '\
-          '--config-file=/opt/tools/BurpSuiteCommunity/ProjectConfig.json'
+          # Burp Suite: the edition (Community or Pro) is chosen by the
+          # license activated at first launch.
+          alias burpsuite='/usr/lib/jvm/java-21-openjdk-{{ java_arch }}/bin/java -jar -Xmx4g /opt/tools/BurpSuite/BurpSuite.jar '\
+          '--config-file=/opt/tools/BurpSuite/ProjectConfig.json'
         mode: "0644"
         owner: "{{ target_user }}"
 
@@ -117,81 +122,7 @@
           [Desktop Entry]
           Name=Burpsuite
           Comment=Web pentest proxy and audit tool
-          Exec=/usr/lib/jvm/java-21-openjdk-{{ java_arch }}/bin/java -jar -Xmx4g /opt/tools/BurpSuiteCommunity/BurpSuiteCommunity.jar
-          Icon=/usr/share/icons/Papirus/16x16/apps/kali-burpsuite.svg
-          Terminal=false
-          Type=Application
-          StartupNotify=true
-          Categories=Infijar;AppSec;
-          MimeType=text/plain;
-- name: burpsuite | Install Burp Suite Professional
-  become: true
-  when: burp_pro | bool
-
-  block:
-    - name: burpsuite | Create Pro Directory
-      ansible.builtin.file:
-        path: /opt/tools/BurpSuitePro
-        state: directory
-        mode: "0755"
-        owner: "{{ target_user }}"
-        group: "{{ target_user }}"
-
-    - name: burpsuite | Download Burp Suite Professional JAR
-      ansible.builtin.get_url:
-        # The releases API exposes a single JAR build per release for the
-        # desktop editions: the same jar runs as Community or Pro depending
-        # on the activated license, so the Pro block downloads the same
-        # product=desktop jar as the Community block (product=pro redirects
-        # to the releases page; live-verified).
-        url: "https://portswigger.net/burp/releases/download?product=desktop&version={{ burp_version }}&type=Jar"
-        dest: /opt/tools/BurpSuitePro/BurpSuitePro.jar
-        mode: "0644"
-
-    - name: burpsuite | Deploy User Config
-      ansible.builtin.copy:
-        src: burpsuite/UserConfig.json
-        dest: "{{ target_user_home }}/.BurpSuite/UserConfigPro.json"
-        owner: "{{ target_user }}"
-        group: "{{ target_user }}"
-        mode: "0644"
-      ignore_errors: true
-
-    - name: burpsuite | Deploy Proxy Config
-      ansible.builtin.copy:
-        src: burpsuite/conf.json
-        dest: "/opt/tools/BurpSuitePro/conf.json"
-        mode: "0644"
-      ignore_errors: true
-
-    - name: burpsuite | Deploy project settings
-      ansible.builtin.copy:
-        src: burpsuite/ProjectConfig.json
-        dest: "/opt/tools/BurpSuitePro/ProjectConfig.json"
-        mode: "0644"
-      ignore_errors: true
-
-    - name: burpsuite | Create Burp Pro Alias
-      ansible.builtin.copy:
-        dest: "{{ target_user_home }}/.zsh_aliases.d/burp-pro.zsh"
-        content: |
-          # Burp Suite Professional
-          alias burpsuite='/usr/lib/jvm/java-21-openjdk-{{ java_arch }}/bin/java -jar -Xmx4g /opt/tools/BurpSuitePro/BurpSuitePro.jar '\
-          '--config-file=/opt/tools/BurpSuiteCommunity/ProjectConfig.json'
-        mode: "0644"
-        owner: "{{ target_user }}"
-
-    - name: burpsuite | Create Burp Suite .desktop entry
-      ansible.builtin.copy:
-        dest: /usr/share/applications/burpsuite.desktop
-        mode: "0644"
-        owner: root
-        group: root
-        content: |
-          [Desktop Entry]
-          Name=Burpsuite
-          Comment=Web pentest proxy and audit tool
-          Exec=/usr/lib/jvm/java-21-openjdk-{{ java_arch }}/bin/java -jar -Xmx4g /opt/tools/BurpSuitePro/BurpSuitePro.jar
+          Exec=/usr/lib/jvm/java-21-openjdk-{{ java_arch }}/bin/java -jar -Xmx4g /opt/tools/BurpSuite/BurpSuite.jar
           Icon=/usr/share/icons/Papirus/16x16/apps/kali-burpsuite.svg
           Terminal=false
           Type=Application

@@ -14,7 +14,7 @@
 
 set -uo pipefail
 
-BURP_DIR="/opt/tools/BurpSuiteCommunity"
+BURP_DIR="/opt/tools/BurpSuite"
 CA_PATH="/opt/tools/firefox/cacert.der"
 DEFAULT_PORT=8080
 STARTUP_TIMEOUT=120   # seconds to wait for the proxy to answer
@@ -35,10 +35,9 @@ cleanup() {
             sleep 1
         done
         kill -9 "$burp_pid" 2>/dev/null
-        # Belt and braces: any BurpSuiteCommunity java process left behind
+        # Belt and braces: any Burp Suite java process left behind
         # (e.g. one that ignored TERM during startup) still gets killed.
-        pkill -9 -f "BurpSuiteCommunity.jar" 2>/dev/null
-        pkill -9 -f "BurpSuitePro.jar" 2>/dev/null
+        pkill -9 -f "BurpSuite.jar" 2>/dev/null
     fi
     rm -rf /tmp/burp*.tmp 2>/dev/null
     # Restore the deployed conf.json when we rewrote its port.
@@ -84,7 +83,7 @@ fi
 
 echo "[*] Starting a temporary headless Burp to export its CA..."
 echo y | "$JAVA_BIN" -Djava.awt.headless=true \
-    -jar "$BURP_DIR/BurpSuiteCommunity.jar" \
+    -jar "$BURP_DIR/BurpSuite.jar" \
     --config-file="$BURP_DIR/conf.json" > /dev/null 2>&1 &
 burp_pid=$!
 

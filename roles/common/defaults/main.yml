@@ -29,7 +29,6 @@ pyenv_python_versions:
 pyenv_global: "3.11.9 3.13.0 3.10.13 2.7.18"
 
 burp_community: true
-burp_pro: false
 
 build_dependencies:
   - build-essential
