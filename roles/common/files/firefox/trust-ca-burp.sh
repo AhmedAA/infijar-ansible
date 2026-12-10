@@ -38,6 +38,7 @@ cleanup() {
         # Belt and braces: any BurpSuiteCommunity java process left behind
         # (e.g. one that ignored TERM during startup) still gets killed.
         pkill -9 -f "BurpSuiteCommunity.jar" 2>/dev/null
+        pkill -9 -f "BurpSuitePro.jar" 2>/dev/null
     fi
     rm -rf /tmp/burp*.tmp 2>/dev/null
     # Restore the deployed conf.json when we rewrote its port.
@@ -95,8 +96,8 @@ until ca_probe "$burp_port"; do
     fi
     [ "$elapsed" -ge "$STARTUP_TIMEOUT" ] &&
         die "Burp did not answer on port $burp_port within ${STARTUP_TIMEOUT}s."
-    sleep 2
-    elapsed=$((elapsed + 2))
+    sleep 10
+    elapsed=$((elapsed + 10))
 done
 echo "[*] Burp proxy is up after ${elapsed}s; fetching the CA..."
 
