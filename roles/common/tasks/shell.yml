@@ -99,7 +99,7 @@
     dest: "{{ target_user_home }}/.zsh_aliases.d/commands.zsh"
     content: |
       # Program aliases
-      alias ls="exa --icons"
+      alias ls="eza --icons=auto"
       alias cat="batcat"
       alias ipa="ip --brief --color a"
       alias fd="fdfind"
