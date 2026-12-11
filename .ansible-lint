@@ -4,8 +4,8 @@
 profile: moderate
 
 skip_list:
-  # Shared interface vars (target_user, target_user_home, desktop, burp_community,
-  # burp_pro, pyenv_*, rvm_*) are intentionally unprefixed: they form the public
+  # Shared interface vars (target_user, target_user_home, desktop,
+  # pyenv_*, rvm_*) are intentionally unprefixed: they form the public
   # interface consumed by the infijar Containerfile, playbooks, and CLI. Internal-only
   # vars should still be prefixed going forward.
   - var-naming[no-role-prefix]

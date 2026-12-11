@@ -58,10 +58,10 @@
 # The releases API exposes a single JAR build per release for the desktop
 # editions: one jar, and the Community/Pro edition is chosen by the license
 # at first launch. There is one install path; the jar is stored as
-# /opt/tools/BurpSuite/BurpSuite.jar. burp_community stays the install gate.
+# /opt/tools/BurpSuite/BurpSuite.jar. The binary is edition-agnostic, so the
+# install is unconditional for the appsec role.
 - name: burpsuite | Install Burp Suite
   become: true
-  when: burp_community | bool
 
   block:
     - name: burpsuite | Create Burp Suite directory

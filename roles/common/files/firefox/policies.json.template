@@ -104,10 +104,6 @@
       "UrlbarInterventions": false,
       "SkipOnboarding": true,
       "MoreFromMozilla": false
-    },
-
-    "Certificates": {
-      "Install": ["/opt/tools/firefox/cacert.der"]
     }
   }
 }

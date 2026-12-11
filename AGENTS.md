@@ -85,7 +85,7 @@ them).
 ## Conventions
 
 - Shared interface vars (`target_user`, `target_user_home`, `desktop`,
-  `burp_community`, `burp_pro`, `pyenv_*`, `rvm_*`) are intentionally
+  `pyenv_*`, `rvm_*`) are intentionally
   unprefixed and mirrored into consuming roles' defaults from
   `roles/common/defaults/main.yml` with a keep-in-sync comment. New INTERNAL
   vars must be `<role>_-prefixed` (e.g. `netsec_known_tools`).

@@ -9,4 +9,3 @@ pyenv_python_versions:
   - "3.13.0"
   - "3.10.13"
   - "2.7.18"
-burp_community: true

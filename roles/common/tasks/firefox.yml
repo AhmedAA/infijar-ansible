@@ -41,20 +41,6 @@
     creates: /usr/lib/firefox-esr/distribution/policies.json
   become: true
 
-- name: firefox | Enable the autoconfig mechanism
-  ansible.builtin.copy:
-    src: firefox/autoconfig.js
-    dest: /usr/lib/firefox-esr/defaults/pref/autoconfig.js
-    mode: "0644"
-  become: true
-
-- name: firefox | Deploy default proxy configuration (Burp on 127.0.0.1:8080)
-  ansible.builtin.copy:
-    src: firefox/firefox.cfg
-    dest: /usr/lib/firefox-esr/firefox.cfg
-    mode: "0644"
-  become: true
-
 - name: firefox | Deploy the Burp CA trust helper
   ansible.builtin.copy:
     src: firefox/trust-ca-burp.sh

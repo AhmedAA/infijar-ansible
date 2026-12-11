@@ -15,9 +15,10 @@ PROTO="${VNC_PROTO:-vnc}"
 PORT="${VNC_PORT:-5910}"
 
 # --- One-time Burp CA trust for Firefox -------------------------------
-# The Firefox enterprise policy installs this CA file on startup. Fetching
-# it requires a temporary headless Burp, so it is done once per container
-# here (guarded by the marker file) instead of at image build time.
+# The script fetches the Burp proxy CA into /opt/tools/firefox/cacert.der as
+# an operator convenience for manual import (no Firefox policy consumes it).
+# Fetching it requires a temporary headless Burp, so it is done once per
+# container here (guarded by the marker file) instead of at image build time.
 TRUST_CA_MARKER="/opt/tools/firefox/.burp-ca-trusted"
 maybe_trust_burp_ca() {
   command -v trust-ca-burp > /dev/null 2>&1 || return 0

@@ -28,8 +28,6 @@ pyenv_python_versions:
   - "2.7.18"
 pyenv_global: "3.11.9 3.13.0 3.10.13 2.7.18"
 
-burp_community: true
-
 build_dependencies:
   - build-essential
   - clang
